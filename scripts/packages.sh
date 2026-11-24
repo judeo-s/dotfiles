@@ -30,12 +30,18 @@ fi
 if [[ "$(uname -m)" == aarch64 ]]; then
     for package in libcava python-materialyoucolor; do
         if pacman -Q "$package" >/dev/null 2>&1; then
-            continue
+            # libcava can be installed but unusable after sndio changes its SONAME.
+            if [[ "$package" != libcava ]]; then
+                continue
+            fi
+            if [[ -f /usr/lib/libcava.so.1 ]] && ! ldd /usr/lib/libcava.so.1 | grep -F 'not found' >/dev/null; then
+                continue
+            fi
         fi
         directory="$cache/$package"
         [[ -d "$directory/.git" ]] || git clone "https://aur.archlinux.org/$package.git" "$directory"
         python3 "$ROOT/scripts/patch-aur.py" "$directory/PKGBUILD"
-        (cd "$directory"; env LC_ALL=C.UTF-8 makepkg --syncdeps --install --needed)
+        (cd "$directory"; env LC_ALL=C.UTF-8 makepkg --syncdeps --install --cleanbuild --force)
     done
 fi
 "$helper" -S --needed caelestia-shell

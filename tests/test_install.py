@@ -10,6 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class InstallTests(unittest.TestCase):
+    def test_caelestia_rebuild_help_needs_no_package_manager(self):
+        result = subprocess.run(
+            ["bash", str(ROOT / "scripts/rebuild-caelestia.sh"), "--help"],
+            text=True, capture_output=True, check=True,
+        )
+        self.assertIn("--update-system", result.stdout)
+        self.assertIn("--no-start", result.stdout)
+
     def env(self, home):
         env = os.environ.copy()
         env["HOME"] = str(home)
