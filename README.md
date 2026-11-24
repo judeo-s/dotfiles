@@ -64,6 +64,20 @@ can start it through UWSM. To start Caelestia manually inside Hyprland:
 sh ~/.config/caelestia/start.sh
 ```
 
+If Caelestia stops loading after a system update (for example, when `sndio`
+changes its library version), rebuild its native AUR packages against the
+installed libraries and restart it from a desktop terminal:
+
+```bash
+bash scripts/rebuild-caelestia.sh
+```
+
+Add `--update-system` to upgrade Arch packages first. Run as your normal user;
+the package installations will prompt for your sudo password. Use `--no-start`
+when running outside Hyprland or when you prefer to restart it at next login.
+The script rebuilds `libcava` before `caelestia-shell` and checks for missing
+libraries before starting the shell. Do not symlink incompatible `.so` versions.
+
 Monitor settings live in `~/.config/hypr/machine.lua`. New installs use the
 preferred resolution at scale 1; later installs keep those settings unless
 you pass a monitor option. The VirGL setting lives in
