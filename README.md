@@ -85,6 +85,8 @@ you pass a monitor option. The VirGL setting lives in
 
 The main shortcuts I use are Super + Enter for Foot, Super + Space for the
 launcher, Super + A for the dashboard, and Super + 1–0 for workspaces.
+Super + V toggles floating, Super + F toggles fullscreen, Super + Shift + arrow
+moves a floating window, and Super + Ctrl + arrow swaps neighboring tiles.
 Neovim shortcuts are in [config/nvim/BINDINGS.md](config/nvim/BINDINGS.md).
 
 ## Backups
