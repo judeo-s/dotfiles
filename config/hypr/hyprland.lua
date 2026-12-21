@@ -277,7 +277,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { description = "Open terminal" })
-hl.bind(mainMod .. " + K", hl.dsp.exec_cmd('"$HOME/.local/bin/hyprbind"'), { description = "Show keyboard shortcuts" })
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd('"$HOME/.local/bin/hyprkcs"'), { description = "Show keyboard shortcuts" })
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Exit Hyprland" })

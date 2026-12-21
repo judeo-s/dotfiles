@@ -54,6 +54,9 @@ ttf-victor-mono-nerd
 adw-gtk-theme
 papirus-icon-theme
 pkgconf
+gtk4
+libadwaita
+gtk4-layer-shell
 libxkbcommon
 wayland
 libglvnd
