@@ -38,7 +38,9 @@ git -C "$source_dir" checkout --force --detach "$commit"
 git -C "$source_dir" clean -fdx
 (
     cd "$source_dir"
-    CARGO_TARGET_DIR="$target_dir" cargo build --release --locked
+    # The v1.25.6 tag's Cargo.lock still records version 1.25.5, so let Cargo
+    # refresh the lockfile instead of passing --locked.
+    CARGO_TARGET_DIR="$target_dir" cargo build --release
 )
 install -Dm755 "$target_dir/release/hyprkcs" "$HOME/.local/bin/hyprkcs"
 install -Dm644 "$source_dir/hyprkcs.desktop" "$HOME/.local/share/applications/hyprkcs.desktop"
