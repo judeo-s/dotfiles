@@ -5,8 +5,8 @@ on a new computer, VM, or server.
 
 Mostly built around Arch Linux / Arch Linux ARM: Neovim, Zsh + Starship,
 Kitty (with Foot still available for Caelestia's terminal actions), and a
-Hyprland desktop with Caelestia. Also includes wallpapers and matching app
-themes.
+Hyprland desktop with Caelestia and HyprQuickPaper. Also includes wallpapers
+and matching app themes.
 
 ## Complete desktop setup (fresh Arch install)
 
@@ -80,8 +80,9 @@ accepts `preferred`, `highrr`, `highres`, or `WIDTHxHEIGHT[@HZ]`.
 A normal install performs all of these steps:
 
 1. Installs the packages in `packages/arch.txt`, including Hyprland, UWSM,
-   Caelestia, Kitty, Foot, GTK4/libadwaita/gtk4-layer-shell, audio/network
-   utilities, and build dependencies.
+   Caelestia, Kitty, Foot, GTK4/libadwaita/gtk4-layer-shell, Qt5Compat,
+   jq, Lua, Python Pillow, FFmpeg, audio/network utilities, and build
+   dependencies.
 2. Bootstraps `paru` if neither `paru` nor `yay` is available, builds the
    ARM-only Caelestia dependencies (`libcava`, `python-materialyoucolor`) from
    AUR source when needed, and installs `caelestia-shell`.
@@ -91,9 +92,10 @@ A normal install performs all of these steps:
 5. Backs up replaced files to `~/.local/share/dotfiles-backups/`.
 6. Copies the configs into `~/.config/`, including Hyprland, Caelestia, Kitty,
    Foot, Neovim, and themes.
-7. Deploys `config/quickshell/caelestia` as a partial Quickshell config so
+7. Deploys `config/quickshell/caelestia` and
+   `config/quickshell/hyprquickpaper` as partial Quickshell configs so
    sibling Quickshell configs are preserved, including the custom wallpaper
-   reveal shader (`.frag` + compiled `.frag.qsb`).
+   reveal shader (`.frag` + compiled `.frag.qsb`) and the wallpaper picker.
 8. Installs Caelestia templates in `~/.config/caelestia/templates` and links
    `~/.config/starship.toml` to the generated palette in
    `~/.local/state/caelestia/theme/starship.toml`, so the prompt follows theme
@@ -169,8 +171,11 @@ After logging in:
   Caelestia settings (Nexus), and `Super + Escape` the session menu.
 - **Wallpaper/theme:** the default wallpaper comes from
   `~/Pictures/Wallpapers/dedsec-4.jpg`; change wallpaper and scheme in
-  Caelestia Nexus. Starship follows the generated palette automatically.
-  The optional standalone picker is `python ~/.config/caelestia/wallpaper-picker.py`.
+  Caelestia Nexus. `Super + Shift + W` opens the HyprQuickPaper wallpaper
+  picker (using Caelestia's `caelestia wallpaper` command), and
+  `Super + Ctrl + W` opens the picker's layout settings. Starship follows
+  the saved Caelestia palette automatically. The optional standalone picker
+  is also available as `python ~/.config/caelestia/wallpaper-picker.py`.
 - **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing
   Hyprland keybinds. Launch it again (or press `Esc`) to close it, and use
   `--print` or `--search` when running `hyprkcs` from a terminal. Upstream
@@ -201,7 +206,10 @@ bash install.sh --config-only --only desktop
 
 Partial installs require `--config-only` (or `--dry-run`). Config-only
 installs need Python 3.11+ and the relevant apps already installed; they can
-be used on non-Arch Linux distributions.
+be used on non-Arch Linux distributions. The `desktop` and `shell` groups
+also expect `jq`, `lua`, `python-pillow`, `qt6-5compat`, and Quickshell;
+`ffmpeg` is optional for video-wallpaper thumbnails. Video playback also
+needs `mpvpaper`.
 
 The config groups are `desktop`, `nvim`, `shell`, and `themes`.
 Run `bash install.sh --help` for all options.
@@ -253,19 +261,25 @@ Configs are copied, not symlinked. After changing my live setup, I pull the
 configs back into the repo with:
 
 ```bash
-python scripts/snapshot.py --refresh --wallpapers
+python scripts/snapshot.py --refresh
 python scripts/check.py
 git diff
 ```
 
-Leave out `--wallpapers` to just refresh configs. The snapshot only picks up
-the selected configs and themes, not app profiles, credentials, or histories.
-`--wallpapers` imports the entire wallpaper library into the repo, so skip it
-when that library is large or only stored locally.
+Leave out `--wallpapers` to refresh configs (including Caelestia and
+HyprQuickPaper) while keeping the repo's existing wallpaper library and
+default. `scripts/snapshot.py` skips `.git`, `__pycache__`, and machine-local
+files. The snapshot only picks up the selected configs and themes, not app
+profiles, credentials, or histories. `--wallpapers` imports the entire
+wallpaper library into the repo and updates `assets/wallpaper.json`, so skip
+it when that library is large or only stored locally.
 
 ## Credits
 
 - [Caelestia](https://github.com/caelestia-dots/shell) for the desktop shell.
+- [HyprQuickPaper](https://github.com/judeo-s/hyprquickpaper) (based on
+  [ujjalsigdel/hyprquickpaper](https://github.com/ujjalsigdel/hyprquickpaper))
+  for the wallpaper picker.
 - [R7rainz/neovim-conf](https://github.com/R7rainz/neovim-conf) for the Neovim dashboard layout.
 
 Included themes, wallpapers, and plugins belong to their respective authors.

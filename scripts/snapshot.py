@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = [
     "hypr", "caelestia", "foot", "kitty", "btop", "cava", "fuzzel",
-    "gtk-3.0", "gtk-4.0", "htop", "nvtop", "qtengine", "quickshell/caelestia",
+    "gtk-3.0", "gtk-4.0", "htop", "nvtop", "qtengine",
+    "quickshell/caelestia", "quickshell/hyprquickpaper",
     "zed/themes", "nwg-displays/config", "dolphinrc", "starship.toml",
 ]
 NVIM = ["init.lua", "lazy-lock.json", "lua", "README.md", "BINDINGS.md", "prettierrc.json", ".prettierrc.json"]
