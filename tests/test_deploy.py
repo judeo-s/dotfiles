@@ -63,10 +63,10 @@ class DeployTests(unittest.TestCase):
             self.assertEqual(json.loads(profile.read_text()), {"my_setting": True})
             self.assertTrue((profile.parent / "themes/caelestia.theme.css").exists())
 
-    def test_quickshell_caelestia_preserves_siblings(self):
+    def test_quickshell_deployments_preserve_siblings(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
-            picker = home / ".config/quickshell/hyprquickpaper/picker.qml"
+            picker = home / ".config/quickshell/my-custom-picker/picker.qml"
             picker.parent.mkdir(parents=True)
             picker.write_text("custom picker\n")
             self.deploy(home, "--only", "desktop", "--graphics", "native")
@@ -75,6 +75,10 @@ class DeployTests(unittest.TestCase):
             self.assertTrue(
                 (home / ".config/quickshell/caelestia/modules/background/wallpaper-reveal.frag.qsb").is_file()
             )
+            self.assertTrue((home / ".config/quickshell/hyprquickpaper/shell.qml").is_file())
+            self.assertTrue((home / ".config/quickshell/hyprquickpaper/settings.qml").is_file())
+            self.assertTrue((home / ".config/quickshell/hyprquickpaper/thumbnail.py").is_file())
+            self.assertTrue((home / ".config/quickshell/hyprquickpaper/config.json").is_file())
 
     def test_starship_points_at_generated_theme_palette(self):
         with tempfile.TemporaryDirectory() as directory:

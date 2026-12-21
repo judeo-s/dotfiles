@@ -78,5 +78,6 @@ printf '\nInstalled config group: %s\n' "$only"
 if [[ "$only" == all || "$only" == desktop ]]; then
     printf 'Log out and start Hyprland to activate the desktop.\n'
     printf 'Start Caelestia manually: sh ~/.config/caelestia/start.sh\n'
+    printf 'Wallpaper picker: Super + Shift + W; picker layouts: Super + Ctrl + W\n'
     printf 'Optional network service: sudo systemctl enable --now NetworkManager\n'
 fi

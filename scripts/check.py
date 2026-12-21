@@ -24,7 +24,10 @@ def main():
         try:
             text = path.read_text()
         except UnicodeDecodeError:
-            if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".woff", ".woff2", ".ttf", ".qsb"}:
+            if path.suffix.lower() in {
+                ".png", ".jpg", ".jpeg", ".webp", ".gif", ".woff", ".woff2",
+                ".ttf", ".otf", ".qsb",
+            }:
                 continue
             raise
         if SECRET.search(text):
