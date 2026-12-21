@@ -26,6 +26,26 @@ class InstallTests(unittest.TestCase):
         self.assertIn("pinned hyprKCS", result.stdout)
         self.assertIn("~/.local/bin/hyprkcs", result.stdout)
 
+    @unittest.skipUnless(shutil.which("lua"), "Lua not installed")
+    def test_hyprkcs_lua_bridge_generates_conf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            config = home / "hyprland.lua"
+            config.write_text(
+                'local mainMod = "SUPER"\n'
+                'hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("hyprkcs"), { description = "Show keys" })\n'
+                'hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), '
+                '{ locked = true, description = "Mute audio" })\n'
+            )
+            output = home / "hyprland.conf"
+            subprocess.run(
+                ["lua", str(ROOT / "bin/hyprkcs-lua-config.lua"), str(config), str(output)],
+                text=True, capture_output=True, check=True,
+            )
+            text = output.read_text()
+            self.assertIn("bind = SUPER, K, exec, hyprkcs # Show keys", text)
+            self.assertIn("bind = , XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle # Mute audio", text)
+
     def env(self, home):
         env = os.environ.copy()
         env["HOME"] = str(home)

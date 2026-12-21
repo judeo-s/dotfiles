@@ -86,7 +86,7 @@ A normal install performs all of these steps:
    ARM-only Caelestia dependencies (`libcava`, `python-materialyoucolor`) from
    AUR source when needed, and installs `caelestia-shell`.
 3. Installs editor language tools from `packages/editor-tools.txt` and npm.
-4. Builds hyprKCS from a pinned upstream release into `~/.local/bin/hyprkcs`,
+4. Builds hyprKCS from a pinned upstream release into `~/.local/libexec/hyprkcs`,
    with its desktop entry and icon in `~/.local/share/`.
 5. Backs up replaced files to `~/.local/share/dotfiles-backups/`.
 6. Copies the configs into `~/.config/`, including Hyprland, Caelestia, Kitty,
@@ -98,9 +98,10 @@ A normal install performs all of these steps:
    `~/.config/starship.toml` to the generated palette in
    `~/.local/state/caelestia/theme/starship.toml`, so the prompt follows theme
    changes.
-9. Installs `bin/kitty` to `~/.local/bin/kitty`, prepends `~/.local/bin` to
-   the Zsh/Bash and Hyprland `PATH`, and copies the shell profiles
-   (`.zshrc`, `.zprofile`, `.bashrc`, `.bash_profile`).
+9. Installs `bin/kitty` to `~/.local/bin/kitty`, plus the `hyprkcs` launcher
+   and Lua-to-conf bridge, prepends `~/.local/bin` to the Zsh/Bash and
+   Hyprland `PATH`, and copies the shell profiles (`.zshrc`, `.zprofile`,
+   `.bashrc`, `.bash_profile`).
 10. Copies wallpapers to `~/Pictures/Wallpapers`, sets the default wallpaper
     from `assets/wallpaper.json` (`dedsec-4.jpg`), and restores the saved
     Caelestia color scheme.
@@ -170,9 +171,14 @@ After logging in:
   `~/Pictures/Wallpapers/dedsec-4.jpg`; change wallpaper and scheme in
   Caelestia Nexus. Starship follows the generated palette automatically.
   The optional standalone picker is `python ~/.config/caelestia/wallpaper-picker.py`.
-- **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing and
-  editing Hyprland keybinds. Launch it again (or press `Esc`) to close it, and
-  use `--print` or `--search` when running `hyprkcs` from a terminal.
+- **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing
+  Hyprland keybinds. Launch it again (or press `Esc`) to close it, and use
+  `--print` or `--search` when running `hyprkcs` from a terminal. Upstream
+  hyprKCS does not parse Hyprland 0.55+ Lua configs yet (kosa12/hyprKCS#77),
+  so the `~/.local/bin/hyprkcs` wrapper translates
+  `~/.config/hypr/hyprland.lua` into a temporary `.conf` before launch.
+  Editing inside hyprKCS is therefore temporary and does not update the Lua
+  config.
 - **Other shortcuts:** `Super + Shift + V` clipboard history, `Super + S`
   region screenshot, `Super + L` lock, and `Super + X` exits Hyprland.
 - **Monitor settings:** stored in `~/.config/hypr/machine.lua`; adjust by
@@ -221,6 +227,10 @@ Run `bash install.sh --help` for all options.
   ```bash
   bash scripts/install-hyprkcs.sh
   ```
+
+  The wrapper and Lua translator live in `bin/hyprkcs` and
+  `bin/hyprkcs-lua-config.lua`; reinstall them with `bash install.sh
+  --config-only --only shell` if you change them.
 
 - Re-run the installer with `--config-only` to refresh copied configs while
   keeping machine-local monitor/GPU settings.
