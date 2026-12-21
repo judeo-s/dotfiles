@@ -38,10 +38,11 @@ def main():
             tomllib.loads(text)
         elif path.suffix == ".py":
             compile(text, str(path), "exec")
+        elif path.suffix == ".lua":
+            if shutil.which("lua"):
+                subprocess.run(["lua", "-e", f"assert(loadfile({json.dumps(str(path))}))"], check=True)
         elif path.suffix == ".sh" or path.is_relative_to(ROOT / "bin") or path.name in {".bashrc", ".bash_profile"}:
             subprocess.run(["bash", "-n", str(path)], check=True)
-        elif path.suffix == ".lua" and shutil.which("lua"):
-            subprocess.run(["lua", "-e", f"assert(loadfile({json.dumps(str(path))}))"], check=True)
         elif path.name in {".zshrc", ".zprofile"} and shutil.which("zsh"):
             subprocess.run(["zsh", "-n", str(path)], check=True)
         count += 1

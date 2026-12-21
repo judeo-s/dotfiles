@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     printf '%s\n' 'Usage: bash scripts/install-hyprkcs.sh' \
-        'Build the pinned hyprKCS release from source and install it to ~/.local/bin/hyprkcs.'
+        'Build the pinned hyprKCS release from source and install it to ~/.local/libexec/hyprkcs (launched via ~/.local/bin/hyprkcs).'
     exit 0
 fi
 if (($#)); then
@@ -42,7 +42,7 @@ git -C "$source_dir" clean -fdx
     # refresh the lockfile instead of passing --locked.
     CARGO_TARGET_DIR="$target_dir" cargo build --release
 )
-install -Dm755 "$target_dir/release/hyprkcs" "$HOME/.local/bin/hyprkcs"
+install -Dm755 "$target_dir/release/hyprkcs" "$HOME/.local/libexec/hyprkcs"
 install -Dm644 "$source_dir/hyprkcs.desktop" "$HOME/.local/share/applications/hyprkcs.desktop"
 install -Dm644 "$source_dir/assets/hyprkcs.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/hyprkcs.svg"
-printf 'Installed hyprKCS to %s\n' "$HOME/.local/bin/hyprkcs"
+printf 'Installed hyprKCS to %s (launch via ~/.local/bin/hyprkcs)\n' "$HOME/.local/libexec/hyprkcs"

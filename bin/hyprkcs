@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+binary="$HOME/.local/libexec/hyprkcs"
+generator="$HOME/.local/bin/hyprkcs-lua-config.lua"
+config="${HYPRKCS_CONFIG:-$HOME/.config/hypr/hyprland.lua}"
+
+if [[ ! -x "$binary" ]]; then
+    printf 'hyprKCS is not installed. Run scripts/install-hyprkcs.sh first.\n' >&2
+    exit 1
+fi
+
+# Respect an explicit config option or HYPRKCS_CONFIG from the caller.
+for arg in "$@"; do
+    case "$arg" in
+        -c|--config|--config=*)
+            exec "$binary" "$@"
+            ;;
+    esac
+done
+if [[ -n "${HYPRKCS_CONFIG:-}" ]]; then
+    exec "$binary" "$@"
+fi
+
+# hyprKCS only parses Hyprland's .conf syntax, not Hyprland 0.55+ Lua configs.
+if [[ -f "$config" && -f "$generator" ]]; then
+    cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprkcs"
+    mkdir -p "$cache_dir"
+    generated="$cache_dir/hyprland.conf"
+    if command -v lua >/dev/null 2>&1 && lua "$generator" "$config" "$generated"; then
+        exec "$binary" --config "$generated" "$@"
+    fi
+    printf 'Could not translate %s for hyprKCS; using hyprKCS default config.\n' "$config" >&2
+fi
+
+exec "$binary" "$@"
