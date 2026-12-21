@@ -40,7 +40,7 @@ cd ~/dotfiles
 bash install.sh
 ```
 
-`bash install.sh` installs packages, builds tools, backs up existing configs,
+`bash install.sh` installs packages, builds hyprKCS, backs up existing configs,
 copies the configs into place, and installs Neovim plugins. Expect `sudo`
 prompts and some time for AUR/Rust builds.
 
@@ -64,7 +64,7 @@ Useful installer options:
 # Preview all planned copies without changing anything
 bash install.sh --dry-run
 
-# Skip package installation, HyprBind build, and Neovim plugin install
+# Skip package installation, hyprKCS build, and Neovim plugin install
 bash install.sh --config-only --skip-plugins
 
 # Make Zsh the login shell
@@ -80,12 +80,14 @@ accepts `preferred`, `highrr`, `highres`, or `WIDTHxHEIGHT[@HZ]`.
 A normal install performs all of these steps:
 
 1. Installs the packages in `packages/arch.txt`, including Hyprland, UWSM,
-   Caelestia, Kitty, Foot, audio/network utilities, and build dependencies.
+   Caelestia, Kitty, Foot, GTK4/libadwaita/gtk4-layer-shell, audio/network
+   utilities, and build dependencies.
 2. Bootstraps `paru` if neither `paru` nor `yay` is available, builds the
    ARM-only Caelestia dependencies (`libcava`, `python-materialyoucolor`) from
    AUR source when needed, and installs `caelestia-shell`.
 3. Installs editor language tools from `packages/editor-tools.txt` and npm.
-4. Builds HyprBind from a pinned upstream commit into `~/.local/bin/hyprbind`.
+4. Builds hyprKCS from a pinned upstream release into `~/.local/bin/hyprkcs`,
+   with its desktop entry and icon in `~/.local/share/`.
 5. Backs up replaced files to `~/.local/share/dotfiles-backups/`.
 6. Copies the configs into `~/.config/`, including Hyprland, Caelestia, Kitty,
    Foot, Neovim, and themes.
@@ -168,9 +170,11 @@ After logging in:
   `~/Pictures/Wallpapers/dedsec-4.jpg`; change wallpaper and scheme in
   Caelestia Nexus. Starship follows the generated palette automatically.
   The optional standalone picker is `python ~/.config/caelestia/wallpaper-picker.py`.
-- **Shortcuts:** `Super + K` views HyprBind shortcuts, `Super + Shift + V`
-  clipboard history, `Super + S` region screenshot, `Super + L` lock, and
-  `Super + X` exits Hyprland.
+- **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing and
+  editing Hyprland keybinds. Launch it again (or press `Esc`) to close it, and
+  use `--print` or `--search` when running `hyprkcs` from a terminal.
+- **Other shortcuts:** `Super + Shift + V` clipboard history, `Super + S`
+  region screenshot, `Super + L` lock, and `Super + X` exits Hyprland.
 - **Monitor settings:** stored in `~/.config/hypr/machine.lua`; adjust by
   editing that file or re-running the installer with `--monitor-mode` /
   `--monitor-scale`.
@@ -180,7 +184,7 @@ After logging in:
 ## Partial and config-only installs
 
 For a server or a machine where I only want the shell or editor (no packages
-or HyprBind build):
+or hyprKCS build):
 
 ```bash
 bash install.sh --config-only --only shell
@@ -212,10 +216,10 @@ Run `bash install.sh --help` for all options.
   your normal user; package installs prompt for sudo. Do not symlink
   incompatible `.so` versions.
 
-- Rebuild HyprBind without reinstalling packages:
+- Rebuild hyprKCS without reinstalling packages:
 
   ```bash
-  bash scripts/install-hyprbind.sh
+  bash scripts/install-hyprkcs.sh
   ```
 
 - Re-run the installer with `--config-only` to refresh copied configs while

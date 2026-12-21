@@ -2,8 +2,8 @@
 set -euo pipefail
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-    printf '%s\n' 'Usage: bash scripts/install-hyprbind.sh' \
-        'Build the pinned HyprBind release from source and install it to ~/.local/bin/hyprbind.'
+    printf '%s\n' 'Usage: bash scripts/install-hyprkcs.sh' \
+        'Build the pinned hyprKCS release from source and install it to ~/.local/bin/hyprkcs.'
     exit 0
 fi
 if (($#)); then
@@ -21,11 +21,11 @@ for command in git cargo install; do
     fi
 done
 
-repo_url="https://github.com/ry2x/HyprBind.git"
-commit="c76181195b429ed4dc8513727ca307b431854828"
+repo_url="https://github.com/kosa12/hyprKCS.git"
+commit="ba77f586c6938de44c5395d595477808db153862"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-build"
-source_dir="$cache/HyprBind"
-target_dir="$cache/hyprbind-target"
+source_dir="$cache/hyprKCS"
+target_dir="$cache/hyprkcs-target"
 
 mkdir -p "$cache"
 if [[ ! -d "$source_dir/.git" ]]; then
@@ -40,5 +40,7 @@ git -C "$source_dir" clean -fdx
     cd "$source_dir"
     CARGO_TARGET_DIR="$target_dir" cargo build --release --locked
 )
-install -Dm755 "$target_dir/release/HyprBind" "$HOME/.local/bin/hyprbind"
-printf 'Installed HyprBind to %s\n' "$HOME/.local/bin/hyprbind"
+install -Dm755 "$target_dir/release/hyprkcs" "$HOME/.local/bin/hyprkcs"
+install -Dm644 "$source_dir/hyprkcs.desktop" "$HOME/.local/share/applications/hyprkcs.desktop"
+install -Dm644 "$source_dir/assets/hyprkcs.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/hyprkcs.svg"
+printf 'Installed hyprKCS to %s\n' "$HOME/.local/bin/hyprkcs"
