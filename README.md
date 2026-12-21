@@ -8,102 +8,218 @@ Kitty (with Foot still available for Caelestia's terminal actions), and a
 Hyprland desktop with Caelestia. Also includes wallpapers and matching app
 themes.
 
-## Install
+## Complete desktop setup (fresh Arch install)
 
-On a fresh Arch install, get the system and graphics drivers ready first, then
-run this as your normal user with sudo access:
+Follow these steps on a fresh Arch Linux or Arch Linux ARM installation.
+
+### 1. Prepare Arch and graphics
+
+Install a base Arch system with a normal user that has `sudo` access, then
+install the tools needed to clone and run the installer:
 
 ```bash
 sudo pacman -Syu --needed git python
+```
+
+Make sure the correct graphics drivers are installed for the machine **before**
+starting Hyprland:
+
+- Intel/AMD: install the appropriate `mesa` and Vulkan packages for the GPU.
+- NVIDIA: install the appropriate NVIDIA driver packages.
+- VirGL VM (for example QEMU/virtio-gpu): ensure 3D acceleration is enabled on
+  the host and `mesa` is installed in the guest.
+
+The installer detects VirGL automatically and enables the Caelestia and Kitty
+workarounds for it. On physical hardware the workaround stays disabled.
+
+### 2. Clone the repo and run the installer
+
+```bash
 git clone https://github.com/judeo-s/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 bash install.sh
 ```
 
-This upgrades the system, installs packages (including Caelestia through the AUR),
-backs up existing configs, copies mine into place, installs the Kitty launcher
-wrapper into `~/.local/bin`, builds HyprBind into `~/.local/bin`, and installs
-Neovim plugins. Expect a few prompts during the AUR builds.
+`bash install.sh` installs packages, builds tools, backs up existing configs,
+copies the configs into place, and installs Neovim plugins. Expect `sudo`
+prompts and some time for AUR/Rust builds.
 
-For a server or a machine where I only want the shell or editor:
+For a VirGL VM, pass the graphics mode and monitor settings explicitly if you
+want a specific resolution (for example my Apple M4 VM):
 
 ```bash
-bash install.sh --config-only --only shell
-bash install.sh --config-only --only nvim
+bash install.sh --graphics virgl --monitor-mode '1920x1080@60'
 ```
 
-Config-only installs need Python 3.11+ and the relevant apps already installed.
-They can also be used on other Linux distributions.
-
-## A few useful options
+For physical hardware, use `--graphics native` (and optionally a monitor mode
+or scale):
 
 ```bash
-# Preview the files that would be copied
+bash install.sh --graphics native --monitor-scale 1.5
+```
+
+Useful installer options:
+
+```bash
+# Preview all planned copies without changing anything
 bash install.sh --dry-run
 
-# Copy everything without installing packages or Neovim plugins
+# Skip package installation, HyprBind build, and Neovim plugin install
 bash install.sh --config-only --skip-plugins
-
-# VirGL VM (my Apple M4 setup)
-bash install.sh --graphics virgl --monitor-mode '1920x1080@60'
-
-# Physical hardware, with a custom display scale
-bash install.sh --graphics native --monitor-scale 1.5
 
 # Make Zsh the login shell
 bash install.sh --set-shell
 ```
 
-The config groups are `desktop`, `nvim`, `shell`, and `themes`.
-Use `--config-only` with `--only`. Run `bash install.sh --help` for all options.
+With no `--graphics`/`--monitor-*` options, the installer auto-detects graphics
+mode and keeps existing machine settings on repeat installs. `--monitor-mode`
+accepts `preferred`, `highrr`, `highres`, or `WIDTHxHEIGHT[@HZ]`.
 
-## Desktop setup
+### 3. What the installer sets up
 
-Log out and select Hyprland, or log in from a TTY—the included shell profiles
-can start it through UWSM. To start Caelestia manually inside Hyprland:
+A normal install performs all of these steps:
+
+1. Installs the packages in `packages/arch.txt`, including Hyprland, UWSM,
+   Caelestia, Kitty, Foot, audio/network utilities, and build dependencies.
+2. Bootstraps `paru` if neither `paru` nor `yay` is available, builds the
+   ARM-only Caelestia dependencies (`libcava`, `python-materialyoucolor`) from
+   AUR source when needed, and installs `caelestia-shell`.
+3. Installs editor language tools from `packages/editor-tools.txt` and npm.
+4. Builds HyprBind from a pinned upstream commit into `~/.local/bin/hyprbind`.
+5. Backs up replaced files to `~/.local/share/dotfiles-backups/`.
+6. Copies the configs into `~/.config/`, including Hyprland, Caelestia, Kitty,
+   Foot, Neovim, and themes.
+7. Deploys `config/quickshell/caelestia` as a partial Quickshell config so
+   sibling Quickshell configs are preserved, including the custom wallpaper
+   reveal shader (`.frag` + compiled `.frag.qsb`).
+8. Installs Caelestia templates in `~/.config/caelestia/templates` and links
+   `~/.config/starship.toml` to the generated palette in
+   `~/.local/state/caelestia/theme/starship.toml`, so the prompt follows theme
+   changes.
+9. Installs `bin/kitty` to `~/.local/bin/kitty`, prepends `~/.local/bin` to
+   the Zsh/Bash and Hyprland `PATH`, and copies the shell profiles
+   (`.zshrc`, `.zprofile`, `.bashrc`, `.bash_profile`).
+10. Copies wallpapers to `~/Pictures/Wallpapers`, sets the default wallpaper
+    from `assets/wallpaper.json` (`dedsec-4.jpg`), and restores the saved
+    Caelestia color scheme.
+11. Writes machine-local settings to `~/.config/caelestia/machine.env` and
+    `~/.config/hypr/machine.lua` (graphics workaround and monitor settings).
+12. Installs Neovim plugins according to `config/nvim/lazy-lock.json` unless
+    `--skip-plugins` is passed.
+
+### 4. Enable optional services
+
+The installer does not enable system-wide services. From a terminal after
+installation:
+
+```bash
+# Network management for Caelestia's network controls
+sudo systemctl enable --now NetworkManager
+
+# Polkit authentication agent for graphical privilege prompts
+systemctl --user enable --now hyprpolkitagent.service
+```
+
+Skip NetworkManager if this machine already uses another network manager.
+PipeWire, WirePlumber, and PipeWire-Pulse are socket-activated by their user
+units; after login verify audio with:
+
+```bash
+wpctl status
+```
+
+### 5. Reboot and log in to Hyprland
+
+Reboot so packages, drivers, services, and user groups are picked up:
+
+```bash
+reboot
+```
+
+At the TTY login prompt, log in as your normal user. The installed
+`~/.zprofile` / `~/.bash_profile` start Hyprland through UWSM automatically.
+If you use a display manager, select the Hyprland/UWSM session. You can also
+start it manually from a TTY:
+
+```bash
+uwsm start hyprland.desktop
+```
+
+Caelestia starts automatically from Hyprland's `hyprland.start` hook. To start
+or restart it manually inside Hyprland:
 
 ```bash
 sh ~/.config/caelestia/start.sh
 ```
 
-If Caelestia stops loading after a system update (for example, when `sndio`
-changes its library version), rebuild its native AUR packages against the
-installed libraries and restart it from a desktop terminal:
+### 6. Verify the desktop
+
+After logging in:
+
+- **Terminal:** `Super + Enter` opens Kitty. On VirGL VMs the wrapper
+  `~/.local/bin/kitty` forces Mesa software rendering for Kitty only; check
+  `~/.config/caelestia/machine.env` contains `CAELESTIA_VIRGL_WORKAROUND=1`.
+- **Kitty appearance:** matches Foot's font, size, opacity, blur, padding,
+  and palette, with cursor trails enabled.
+- **Desktop shell:** Caelestia bar/drawers should appear. `Super + Space`
+  opens the launcher, `Super + A` the dashboard, `Super + W` / `Super + comma`
+  Caelestia settings (Nexus), and `Super + Escape` the session menu.
+- **Wallpaper/theme:** the default wallpaper comes from
+  `~/Pictures/Wallpapers/dedsec-4.jpg`; change wallpaper and scheme in
+  Caelestia Nexus. Starship follows the generated palette automatically.
+  The optional standalone picker is `python ~/.config/caelestia/wallpaper-picker.py`.
+- **Shortcuts:** `Super + K` views HyprBind shortcuts, `Super + Shift + V`
+  clipboard history, `Super + S` region screenshot, `Super + L` lock, and
+  `Super + X` exits Hyprland.
+- **Monitor settings:** stored in `~/.config/hypr/machine.lua`; adjust by
+  editing that file or re-running the installer with `--monitor-mode` /
+  `--monitor-scale`.
+- **Neovim:** run `nvim`; plugins were restored from the lockfile. If plugin
+  installation failed, open Neovim and run `:Lazy restore`.
+
+## Partial and config-only installs
+
+For a server or a machine where I only want the shell or editor (no packages
+or HyprBind build):
 
 ```bash
-bash scripts/rebuild-caelestia.sh
+bash install.sh --config-only --only shell
+bash install.sh --config-only --only nvim
+bash install.sh --config-only --only themes
+bash install.sh --config-only --only desktop
 ```
 
-Add `--update-system` to upgrade Arch packages first. Run as your normal user;
-the package installations will prompt for your sudo password. Use `--no-start`
-when running outside Hyprland or when you prefer to restart it at next login.
-The script rebuilds `libcava` before `caelestia-shell` and checks for missing
-libraries before starting the shell. Do not symlink incompatible `.so` versions.
+Partial installs require `--config-only` (or `--dry-run`). Config-only
+installs need Python 3.11+ and the relevant apps already installed; they can
+be used on non-Arch Linux distributions.
 
-Monitor settings live in `~/.config/hypr/machine.lua`. New installs use the
-preferred resolution at scale 1; later installs keep those settings unless
-you pass a monitor option. The VirGL setting lives in
-`~/.config/caelestia/machine.env`. On VirGL machines, `~/.local/bin/kitty`
-forces Mesa software rendering for Kitty only, because VirGL only exposes
-OpenGL 2.1 while Kitty requires 3.1 or newer.
+The config groups are `desktop`, `nvim`, `shell`, and `themes`.
+Run `bash install.sh --help` for all options.
 
-The main shortcuts I use are Super + Enter for Kitty, Super + Space for the
-launcher, Super + A for the dashboard (Tab/Shift + Tab cycles its tabs),
-and Super + K for the HyprBind shortcut viewer. Super + 1–0 switches workspaces.
-Super + V toggles floating, Super + F toggles fullscreen, Super + Shift + arrow
-moves a floating window, and Super + Ctrl + arrow swaps neighboring tiles.
-Neovim shortcuts are in [config/nvim/BINDINGS.md](config/nvim/BINDINGS.md).
+## Desktop maintenance
 
-`config/quickshell/caelestia` is deployed as a partial Quickshell config, so
-other Quickshell setups such as `hyprquickpaper` are left alone. Caelestia
-templates in `~/.config/caelestia/templates` render themed files into
-`~/.local/state/caelestia/theme`; `~/.config/starship.toml` links there so the
-prompt follows scheme changes. Custom wallpaper reveals live in the Caelestia
-Quickshell config, including the compiled `wallpaper-reveal.frag.qsb` shader.
+- If Caelestia stops loading after a system update (for example when `sndio`
+  changes its library version), rebuild its native AUR packages and restart
+  it from a desktop terminal:
 
-HyprBind is built from a pinned upstream commit by `scripts/install-hyprbind.sh`
-during a normal install. Run that script directly to rebuild it without
-reinstalling packages.
+  ```bash
+  bash scripts/rebuild-caelestia.sh
+  ```
+
+  Add `--update-system` to upgrade Arch packages first, or `--no-start` to
+  rebuild without restarting. The script rebuilds `libcava` before
+  `caelestia-shell` and checks for missing libraries before starting. Run as
+  your normal user; package installs prompt for sudo. Do not symlink
+  incompatible `.so` versions.
+
+- Rebuild HyprBind without reinstalling packages:
+
+  ```bash
+  bash scripts/install-hyprbind.sh
+  ```
+
+- Re-run the installer with `--config-only` to refresh copied configs while
+  keeping machine-local monitor/GPU settings.
 
 ## Backups
 
@@ -130,8 +246,8 @@ git diff
 
 Leave out `--wallpapers` to just refresh configs. The snapshot only picks up
 the selected configs and themes, not app profiles, credentials, or histories.
-`--wallpapers` imports the entire wallpaper library, so skip it when that
-library is large or only stored locally.
+`--wallpapers` imports the entire wallpaper library into the repo, so skip it
+when that library is large or only stored locally.
 
 ## Credits
 
