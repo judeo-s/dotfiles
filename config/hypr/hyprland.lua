@@ -22,13 +22,6 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
--- hl.monitor({
---     output   = "",
---     mode     = "3840x2160@60",
---     position = "auto",
---     scale    = 2,
--- })
---
 
 local machine = require("machine")
 hl.monitor({
@@ -38,12 +31,19 @@ hl.monitor({
     scale = machine.scale or 1,
 })
 
+-- hl.monitor({
+--     output   = "",
+--     mode     = "1920x1080@60",
+--     position = "auto",
+--     scale    = 1,
+-- })
+
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
 
 -- Set programs that you use
-local terminal    = "foot"
+local terminal    = "kitty"
 local fileManager = "dolphin"
 local menu        = "hyprlauncher"
 local browser     = "firefox"
@@ -99,6 +99,12 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -----------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
+-- Caelestia regenerates this palette when the wallpaper or scheme changes.
+local schemeLoaded, scheme = pcall(require, "scheme.current")
+if not schemeLoaded or type(scheme) ~= "table" then
+    scheme = { primary = "c0c0c0", secondary = "808080" }
+end
+
 hl.config({
     general = {
         gaps_in  = 5,
@@ -107,7 +113,7 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
+            active_border   = { colors = {"rgba(" .. scheme.primary .. "ee)", "rgba(" .. scheme.secondary .. "ee)"}, angle = 45 },
             inactive_border = "rgba(595959aa)",
         },
 
@@ -270,62 +276,63 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { description = "Open terminal" })
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd('"$HOME/.local/bin/hyprbind"'), { description = "Show keyboard shortcuts" })
+local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Exit Hyprland" })
+hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(fileManager), { description = "Open file manager" })
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(browser), { description = "Open browser" })
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating window" })
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Toggle fullscreen" })
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudotile" })
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { description = "Toggle split direction" })    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { description = "Focus left" })
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }),    { description = "Focus up" })
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }),  { description = "Focus down" })
 
 -- Nudge the focused floating window by 40 pixels; hold the keys to keep moving.
-hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ x = -40, y = 0,   relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ x = 40,  y = 0,   relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ x = 0,   y = -40, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ x = 0,   y = 40,  relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ x = -40, y = 0,   relative = true }), { repeating = true, description = "Move floating window left" })
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ x = 40,  y = 0,   relative = true }), { repeating = true, description = "Move floating window right" })
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ x = 0,   y = -40, relative = true }), { repeating = true, description = "Move floating window up" })
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ x = 0,   y = 40,  relative = true }), { repeating = true, description = "Move floating window down" })
 
 -- Swap the focused tiled window with its neighbor.
-hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.swap({ direction = "left" }))
-hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.swap({ direction = "right" }))
-hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.swap({ direction = "up" }))
-hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.swap({ direction = "down" }))
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.swap({ direction = "left" }),  { description = "Swap window left" })
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.swap({ direction = "right" }), { description = "Swap window right" })
+hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.swap({ direction = "up" }),    { description = "Swap window up" })
+hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.swap({ direction = "down" }),  { description = "Swap window down" })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}),        { description = "Go to workspace " .. i })
+    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"), { description = "Toggle scratchpad" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Move window to scratchpad" })
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "Drag window with mouse" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window with mouse" })
 
 -- Laptop multimedia keys for volume and LCD brightness
 
 -- Requires playerctl
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true, description = "Next track" })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Pause or resume media" })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Play or pause media" })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true, description = "Previous track" })
 
 
 --------------------------------

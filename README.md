@@ -4,8 +4,9 @@ My configs and a small installer so I don't have to set everything up from scrat
 on a new computer, VM, or server.
 
 Mostly built around Arch Linux / Arch Linux ARM: Neovim, Zsh + Starship,
-Foot, and a Hyprland desktop with Caelestia. Also includes wallpapers and
-matching app themes.
+Kitty (with Foot still available for Caelestia's terminal actions), and a
+Hyprland desktop with Caelestia. Also includes wallpapers and matching app
+themes.
 
 ## Install
 
@@ -20,8 +21,9 @@ bash install.sh
 ```
 
 This upgrades the system, installs packages (including Caelestia through the AUR),
-backs up existing configs, copies mine into place, and installs Neovim plugins.
-Expect a few prompts during the AUR builds.
+backs up existing configs, copies mine into place, installs the Kitty launcher
+wrapper into `~/.local/bin`, builds HyprBind into `~/.local/bin`, and installs
+Neovim plugins. Expect a few prompts during the AUR builds.
 
 For a server or a machine where I only want the shell or editor:
 
@@ -81,13 +83,27 @@ libraries before starting the shell. Do not symlink incompatible `.so` versions.
 Monitor settings live in `~/.config/hypr/machine.lua`. New installs use the
 preferred resolution at scale 1; later installs keep those settings unless
 you pass a monitor option. The VirGL setting lives in
-`~/.config/caelestia/machine.env`.
+`~/.config/caelestia/machine.env`. On VirGL machines, `~/.local/bin/kitty`
+forces Mesa software rendering for Kitty only, because VirGL only exposes
+OpenGL 2.1 while Kitty requires 3.1 or newer.
 
-The main shortcuts I use are Super + Enter for Foot, Super + Space for the
-launcher, Super + A for the dashboard, and Super + 1–0 for workspaces.
+The main shortcuts I use are Super + Enter for Kitty, Super + Space for the
+launcher, Super + A for the dashboard (Tab/Shift + Tab cycles its tabs),
+and Super + K for the HyprBind shortcut viewer. Super + 1–0 switches workspaces.
 Super + V toggles floating, Super + F toggles fullscreen, Super + Shift + arrow
 moves a floating window, and Super + Ctrl + arrow swaps neighboring tiles.
 Neovim shortcuts are in [config/nvim/BINDINGS.md](config/nvim/BINDINGS.md).
+
+`config/quickshell/caelestia` is deployed as a partial Quickshell config, so
+other Quickshell setups such as `hyprquickpaper` are left alone. Caelestia
+templates in `~/.config/caelestia/templates` render themed files into
+`~/.local/state/caelestia/theme`; `~/.config/starship.toml` links there so the
+prompt follows scheme changes. Custom wallpaper reveals live in the Caelestia
+Quickshell config, including the compiled `wallpaper-reveal.frag.qsb` shader.
+
+HyprBind is built from a pinned upstream commit by `scripts/install-hyprbind.sh`
+during a normal install. Run that script directly to rebuild it without
+reinstalling packages.
 
 ## Backups
 
@@ -114,6 +130,8 @@ git diff
 
 Leave out `--wallpapers` to just refresh configs. The snapshot only picks up
 the selected configs and themes, not app profiles, credentials, or histories.
+`--wallpapers` imports the entire wallpaper library, so skip it when that
+library is large or only stored locally.
 
 ## Credits
 

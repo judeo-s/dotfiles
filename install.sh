@@ -54,6 +54,7 @@ fi
 python3 "$ROOT/scripts/deploy.py" "${args[@]}" --dry-run >/dev/null
 if (( ! config_only )); then
     bash "$ROOT/scripts/packages.sh"
+    bash "$ROOT/scripts/install-hyprbind.sh"
 fi
 if (( shell_default )) && ! command -v zsh >/dev/null 2>&1; then
     printf '%s\n' '--set-shell requires Zsh to be installed.' >&2

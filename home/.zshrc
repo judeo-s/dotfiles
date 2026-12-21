@@ -23,11 +23,21 @@ fi
 alias grep='grep --color=auto'
 alias v='nvim'
 
+export EDITOR='nvim'
+
 # opencode
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 
 # Starship
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+
+# Caelestia recolors open terminals when the scheme changes. Replay the last
+# saved palette in new Foot windows so they start with the same colours.
+caelestia_palette="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/sequences.txt"
+if [[ -o interactive && -t 1 && "$TERM" == foot* && -r "$caelestia_palette" ]]; then
+    cat -- "$caelestia_palette"
+fi
+unset caelestia_palette
 
 # Initialize ZLE plugins after the prompt; syntax highlighting must be last.
 [[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh

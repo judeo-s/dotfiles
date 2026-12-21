@@ -53,6 +53,10 @@ ttf-jetbrains-mono-nerd
 ttf-victor-mono-nerd
 adw-gtk-theme
 papirus-icon-theme
+pkgconf
+libxkbcommon
+wayland
+libglvnd
 python-build
 python-installer
 python-setuptools

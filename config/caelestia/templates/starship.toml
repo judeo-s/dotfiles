@@ -1,0 +1,105 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+[░▒▓](#{{ primary.hex }})\
+$os\
+[](bg:#{{ primaryContainer.hex }} fg:#{{ primary.hex }})\
+$directory\
+[](fg:#{{ primaryContainer.hex }} bg:#{{ secondaryContainer.hex }})\
+$git_branch\
+$git_status\
+[](fg:#{{ secondaryContainer.hex }} bg:#{{ surfaceContainerHigh.hex }})\
+$nodejs\
+$bun\
+$rust\
+$golang\
+$php\
+[](fg:#{{ surfaceContainerHigh.hex }} bg:#{{ surfaceContainerLow.hex }})\
+$time\
+[ ](fg:#{{ surfaceContainerLow.hex }})\
+\n$character"""
+
+[character]
+success_symbol = "[❯](bold #{{ primary.hex }})"
+error_symbol = "[❯](bold #{{ error.hex }})"
+
+[directory]
+style = "fg:#{{ onPrimaryContainer.hex }} bg:#{{ primaryContainer.hex }}"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = " "
+"Pictures" = " "
+
+[git_branch]
+symbol = ""
+style = "bg:#{{ secondaryContainer.hex }}"
+format = '[[ $symbol $branch ](fg:#{{ primary.hex }} bg:#{{ secondaryContainer.hex }})]($style)'
+
+[git_status]
+style = "bg:#{{ secondaryContainer.hex }}"
+format = '[[($all_status$ahead_behind )](fg:#{{ primary.hex }} bg:#{{ secondaryContainer.hex }})]($style)'
+
+[nodejs]
+symbol = ""
+style = "bg:#{{ surfaceContainerHigh.hex }}"
+format = '[[ $symbol ($version) ](fg:#{{ primary.hex }} bg:#{{ surfaceContainerHigh.hex }})]($style)'
+
+[bun]
+symbol = ""
+style = "bg:#{{ surfaceContainerHigh.hex }}"
+format = '[[ $symbol ($version) ](fg:#{{ primary.hex }} bg:#{{ surfaceContainerHigh.hex }})]($style)'
+
+[rust]
+symbol = ""
+style = "bg:#{{ surfaceContainerHigh.hex }}"
+format = '[[ $symbol ($version) ](fg:#{{ primary.hex }} bg:#{{ surfaceContainerHigh.hex }})]($style)'
+
+[golang]
+symbol = ""
+style = "bg:#{{ surfaceContainerHigh.hex }}"
+format = '[[ $symbol ($version) ](fg:#{{ primary.hex }} bg:#{{ surfaceContainerHigh.hex }})]($style)'
+
+[php]
+symbol = ""
+style = "bg:#{{ surfaceContainerHigh.hex }}"
+format = '[[ $symbol ($version) ](fg:#{{ primary.hex }} bg:#{{ surfaceContainerHigh.hex }})]($style)'
+
+[time]
+disabled = false
+time_format = "%R" # Hour:Minute Format
+style = "bg:#{{ surfaceContainerLow.hex }}"
+format = '[[  $time ](fg:#{{ onSurfaceVariant.hex }} bg:#{{ surfaceContainerLow.hex }})]($style)'
+
+[os]
+style = "bg:#{{ primary.hex }} fg:#{{ onPrimary.hex }}"
+format = "[ $symbol ]($style)"
+disabled = false
+
+[os.symbols]
+Windows = "󰍲"
+Ubuntu = "󰕈"
+SUSE = ""
+Raspbian = "󰐿"
+Mint = "󰣭"
+Macos = "󰀵"
+Manjaro = ""
+Linux = "󰌽"
+Gentoo = "󰣨"
+Fedora = "󰣛"
+Alpine = ""
+Amazon = ""
+Android = ""
+AOSC = ""
+Arch = "󰣇"
+Artix = "󰣇"
+EndeavourOS = ""
+CentOS = ""
+Debian = "󰣚"
+Redhat = "󱄛"
+RedHatEnterprise = "󱄛"
+Pop = ""

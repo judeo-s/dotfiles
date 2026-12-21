@@ -1,5 +1,6 @@
 """Exercise backup/restore and machine settings in disposable home directories."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -62,6 +63,40 @@ class DeployTests(unittest.TestCase):
             self.assertEqual(json.loads(profile.read_text()), {"my_setting": True})
             self.assertTrue((profile.parent / "themes/caelestia.theme.css").exists())
 
+    def test_quickshell_caelestia_preserves_siblings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            picker = home / ".config/quickshell/hyprquickpaper/picker.qml"
+            picker.parent.mkdir(parents=True)
+            picker.write_text("custom picker\n")
+            self.deploy(home, "--only", "desktop", "--graphics", "native")
+            self.assertEqual(picker.read_text(), "custom picker\n")
+            self.assertTrue((home / ".config/quickshell/caelestia/shell.qml").is_file())
+            self.assertTrue(
+                (home / ".config/quickshell/caelestia/modules/background/wallpaper-reveal.frag.qsb").is_file()
+            )
+
+    def test_starship_points_at_generated_theme_palette(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            self.deploy(home, "--only", "shell")
+            link = home / ".config/starship.toml"
+            generated = home / ".local/state/caelestia/theme/starship.toml"
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(link.resolve(), generated.resolve())
+            self.assertTrue(link.is_file())
+
+    def test_kitty_wrapper_is_deployed_executable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            self.deploy(home, "--only", "shell")
+            wrapper = home / ".local/bin/kitty"
+            self.assertTrue(wrapper.is_file())
+            self.assertTrue(os.access(wrapper, os.X_OK))
+            self.assertIn("LIBGL_ALWAYS_SOFTWARE", wrapper.read_text())
+            self.assertIn("machine.env", wrapper.read_text())
+            self.assertIn("$HOME/.local/bin", (home / ".zshrc").read_text())
+
     def test_full_install_restores_wallpaper_and_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
@@ -73,6 +108,8 @@ class DeployTests(unittest.TestCase):
             self.assertEqual(path.read_text().strip(), str(home / "Pictures/Wallpapers" / selected))
             self.assertTrue(Path(path.read_text().strip()).is_file())
             self.assertIn('require("machine")', (home / ".config/hypr/hyprland.lua").read_text())
+            self.assertTrue((home / ".config/caelestia/templates/starship.toml").is_file())
+            self.assertTrue((home / ".config/starship.toml").is_symlink())
 
     def test_invalid_scale_does_not_write(self):
         with tempfile.TemporaryDirectory() as directory:
