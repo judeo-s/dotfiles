@@ -13,7 +13,7 @@ SECRET = re.compile(r"-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|\bgh[pou
 
 def main():
     count = 0
-    folders = [ROOT / name for name in ("config", "home", "scripts", "templates", "tests")]
+    folders = [ROOT / name for name in ("bin", "config", "home", "scripts", "templates", "tests")]
     paths = [ROOT / "install.sh"]
     for folder in folders:
         if folder.exists():
@@ -24,12 +24,12 @@ def main():
         try:
             text = path.read_text()
         except UnicodeDecodeError:
-            if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".woff", ".woff2", ".ttf"}:
+            if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".woff", ".woff2", ".ttf", ".qsb"}:
                 continue
             raise
         if SECRET.search(text):
             raise SystemExit(f"Possible credential in {path}")
-        if path.is_relative_to(ROOT / "config") or path.is_relative_to(ROOT / "home"):
+        if path.is_relative_to(ROOT / "bin") or path.is_relative_to(ROOT / "config") or path.is_relative_to(ROOT / "home"):
             if "/home/oni" in text:
                 raise SystemExit(f"Nonportable home path in {path}")
         if path.suffix == ".json":
@@ -38,7 +38,7 @@ def main():
             tomllib.loads(text)
         elif path.suffix == ".py":
             compile(text, str(path), "exec")
-        elif path.suffix == ".sh" or path.name in {".bashrc", ".bash_profile"}:
+        elif path.suffix == ".sh" or path.is_relative_to(ROOT / "bin") or path.name in {".bashrc", ".bash_profile"}:
             subprocess.run(["bash", "-n", str(path)], check=True)
         elif path.suffix == ".lua" and shutil.which("lua"):
             subprocess.run(["lua", "-e", f"assert(loadfile({json.dumps(str(path))}))"], check=True)

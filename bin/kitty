@@ -1,0 +1,11 @@
+#!/bin/sh
+# VirGL only exposes an OpenGL 2.1 context, which Kitty cannot use. On affected
+# VMs force Mesa's software renderer for Kitty only, leaving other apps on VirGL.
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/machine.env"
+if [ -r "$settings" ]; then
+    . "$settings"
+fi
+if [ "${CAELESTIA_VIRGL_WORKAROUND:-0}" = 1 ]; then
+    export LIBGL_ALWAYS_SOFTWARE=1
+fi
+exec /usr/bin/kitty "$@"

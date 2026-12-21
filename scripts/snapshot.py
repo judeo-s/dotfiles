@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = [
     "hypr", "caelestia", "foot", "kitty", "btop", "cava", "fuzzel",
-    "gtk-3.0", "gtk-4.0", "htop", "nvtop", "qtengine", "zed/themes",
-    "nwg-displays/config", "dolphinrc", "starship.toml",
+    "gtk-3.0", "gtk-4.0", "htop", "nvtop", "qtengine", "quickshell/caelestia",
+    "zed/themes", "nwg-displays/config", "dolphinrc", "starship.toml",
 ]
 NVIM = ["init.lua", "lazy-lock.json", "lua", "README.md", "BINDINGS.md", "prettierrc.json", ".prettierrc.json"]
 THEMES = ["BetterDiscord", "Vencord", "Equicord", "legcord", "vesktop", "equibop"]
@@ -50,6 +50,7 @@ def main():
     copy(home / ".config/spicetify/Themes", ROOT / "config/spicetify/Themes")
     for name in [".zshrc", ".zprofile", ".bashrc", ".bash_profile"]:
         copy(home / name, ROOT / "home" / name)
+    copy(home / ".local/bin/kitty", ROOT / "bin/kitty")
     copy(home / ".local/state/caelestia/scheme.json", ROOT / "assets/caelestia-scheme.json")
     if args.wallpapers:
         folder = home / "Pictures/Wallpapers"

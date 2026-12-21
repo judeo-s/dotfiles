@@ -11,8 +11,13 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-DESKTOP = {"hypr", "caelestia", "fuzzel", "gtk-3.0", "gtk-4.0", "qtengine", "nwg-displays", "dolphinrc"}
+DESKTOP = {"hypr", "caelestia", "fuzzel", "gtk-3.0", "gtk-4.0", "qtengine", "quickshell", "nwg-displays", "dolphinrc"}
 SHELL = {"foot", "kitty", "starship.toml", "btop", "cava", "htop", "nvtop"}
+
+
+class Symlink:
+    def __init__(self, target):
+        self.target = target
 
 
 def exists(path):
@@ -156,13 +161,21 @@ def main():
     items = []
     for source in sorted((ROOT / "config").iterdir()):
         if args.only == "all" or config_group(source.name) == args.only:
-            # Only replace exported theme subdirectories, never entire app profiles.
-            if config_group(source.name) == "themes":
+            # Only replace exported theme/Quickshell subdirectories, never
+            # entire app profiles or sibling Quickshell configurations.
+            if config_group(source.name) == "themes" or source.name == "quickshell":
                 items.extend((child, Path(".config") / source.name / child.name) for child in sorted(source.iterdir()))
+            elif source.name == "starship.toml":
+                # Keep the palette template under config/caelestia/templates;
+                # Caelestia writes generated colors to state and Starship follows.
+                items.append((source, Path(".local/state/caelestia/theme/starship.toml")))
+                items.append((Symlink("../.local/state/caelestia/theme/starship.toml"), Path(".config/starship.toml")))
             else:
                 items.append((source, Path(".config") / source.name))
     if args.only in {"all", "shell"}:
         items.extend((p, Path(p.name)) for p in sorted((ROOT / "home").iterdir()))
+        if (ROOT / "bin").is_dir():
+            items.extend((p, Path(".local/bin") / p.name) for p in sorted((ROOT / "bin").iterdir()) if p.is_file())
     if args.only in {"all", "desktop"}:
         if (ROOT / "wallpapers").is_dir():
             items.extend((p, Path("Pictures/Wallpapers") / p.name) for p in sorted((ROOT / "wallpapers").iterdir()))
@@ -199,6 +212,8 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(source, str):
             target.write_text(source)
+        elif isinstance(source, Symlink):
+            target.symlink_to(source.target)
         elif source.is_dir():
             shutil.copytree(source, target)
         else:

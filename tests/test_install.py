@@ -18,6 +18,14 @@ class InstallTests(unittest.TestCase):
         self.assertIn("--update-system", result.stdout)
         self.assertIn("--no-start", result.stdout)
 
+    def test_hyprbind_builder_help_needs_no_compiler(self):
+        result = subprocess.run(
+            ["bash", str(ROOT / "scripts/install-hyprbind.sh"), "--help"],
+            text=True, capture_output=True, check=True,
+        )
+        self.assertIn("pinned HyprBind", result.stdout)
+        self.assertIn("~/.local/bin/hyprbind", result.stdout)
+
     def env(self, home):
         env = os.environ.copy()
         env["HOME"] = str(home)
