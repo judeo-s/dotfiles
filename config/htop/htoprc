@@ -38,58 +38,58 @@ color_scheme=6
 
 # Custom color definitions using template variables
 # Main interface colors
-color_background=#190b00
-color_text=#ffe0c2
-color_highlight=#ff9f4b
-color_selected=#281500
+color_background=#00101a
+color_text=#cde9ff
+color_highlight=#67d3ff
+color_selected=#001c2b
 
 # CPU meter colors (gradient)
-color_cpu_low=#ffdaa8
-color_cpu_med=#ffeee1
-color_cpu_high=#ff9b62
+color_cpu_low=#94edff
+color_cpu_med=#d0f9f4
+color_cpu_high=#8ab5ff
 
 # Memory meter colors
-color_mem_used=#ffa2bd
-color_mem_buffers=#ffdb94
-color_mem_cache=#b3d27e
-color_mem_available=#ffdaa8
+color_mem_used=#6fc6f6
+color_mem_buffers=#a8eaff
+color_mem_cache=#7ed2f7
+color_mem_available=#94edff
 
 # Process list colors
-color_process_normal=#ffe0c2
-color_process_running=#ffdaa8
-color_process_sleeping=#976d3d
-color_process_zombie=#ff9b62
-color_process_stopped=#ffeee1
+color_process_normal=#cde9ff
+color_process_running=#94edff
+color_process_sleeping=#527a95
+color_process_zombie=#8ab5ff
+color_process_stopped=#d0f9f4
 
 # Header and border colors
-color_header=#d2a26d
-color_border=#976d3d
-color_separator=#634015
+color_header=#88b0cd
+color_border=#527a95
+color_separator=#214c65
 
 # Function key colors
-color_function_key=#ffe394
-color_function_desc=#ffe0c2
+color_function_key=#8496ff
+color_function_desc=#cde9ff
 
 # Tree view colors
-color_tree_line=#976d3d
-color_tree_collapsed=#ff9f4b
-color_tree_expanded=#ffa52a
+color_tree_line=#527a95
+color_tree_collapsed=#67d3ff
+color_tree_expanded=#27b9fd
 
 # Load average colors
-color_load_low=#ffdaa8
-color_load_med=#ffeee1
-color_load_high=#ff9b62
+color_load_low=#94edff
+color_load_med=#d0f9f4
+color_load_high=#8ab5ff
 
 # Priority colors
-color_priority_high=#ff9b62
-color_priority_normal=#ffe0c2
-color_priority_low=#976d3d
+color_priority_high=#8ab5ff
+color_priority_normal=#cde9ff
+color_priority_low=#527a95
 
 # Swap meter colors
-color_swap_used=#f6ae86
-color_swap_cache=#ffc192
+color_swap_used=#abbef0
+color_swap_cache=#a9daac
 
 # Temperature colors (if enabled)
-color_temp_cool=#ffdaa8
-color_temp_warm=#ffeee1
-color_temp_hot=#ff9b62
+color_temp_cool=#94edff
+color_temp_warm=#d0f9f4
+color_temp_hot=#8ab5ff
