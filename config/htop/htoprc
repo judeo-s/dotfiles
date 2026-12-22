@@ -38,58 +38,58 @@ color_scheme=6
 
 # Custom color definitions using template variables
 # Main interface colors
-color_background=#001016
-color_text=#bbedff
-color_highlight=#7fedff
-color_selected=#001d25
+color_background=#001116
+color_text=#baeeff
+color_highlight=#89efff
+color_selected=#001d24
 
 # CPU meter colors (gradient)
-color_cpu_low=#8af0f1
-color_cpu_med=#d1faf2
+color_cpu_low=#8af0f0
+color_cpu_med=#d1faf1
 color_cpu_high=#8ab5ff
 
 # Memory meter colors
-color_mem_used=#60cae9
-color_mem_buffers=#9fecf5
-color_mem_cache=#74d5ea
-color_mem_available=#8af0f1
+color_mem_used=#5fcae8
+color_mem_buffers=#9fecf4
+color_mem_cache=#74d5e9
+color_mem_available=#8af0f0
 
 # Process list colors
-color_process_normal=#bbedff
-color_process_running=#8af0f1
-color_process_sleeping=#497d8d
+color_process_normal=#baeeff
+color_process_running=#8af0f0
+color_process_sleeping=#497d8c
 color_process_zombie=#8ab5ff
-color_process_stopped=#d1faf2
+color_process_stopped=#d1faf1
 
 # Header and border colors
-color_header=#7fb3c4
-color_border=#497d8d
+color_header=#7fb3c3
+color_border=#497d8c
 color_separator=#144e5d
 
 # Function key colors
-color_function_key=#7aafff
-color_function_desc=#bbedff
+color_function_key=#78b0ff
+color_function_desc=#baeeff
 
 # Tree view colors
-color_tree_line=#497d8d
-color_tree_collapsed=#7fedff
-color_tree_expanded=#00d5ff
+color_tree_line=#497d8c
+color_tree_collapsed=#89efff
+color_tree_expanded=#00d5fd
 
 # Load average colors
-color_load_low=#8af0f1
-color_load_med=#d1faf2
+color_load_low=#8af0f0
+color_load_med=#d1faf1
 color_load_high=#8ab5ff
 
 # Priority colors
 color_priority_high=#8ab5ff
-color_priority_normal=#bbedff
-color_priority_low=#497d8d
+color_priority_normal=#baeeff
+color_priority_low=#497d8c
 
 # Swap meter colors
 color_swap_used=#abbef0
 color_swap_cache=#a9daac
 
 # Temperature colors (if enabled)
-color_temp_cool=#8af0f1
-color_temp_warm=#d1faf2
+color_temp_cool=#8af0f0
+color_temp_warm=#d1faf1
 color_temp_hot=#8ab5ff
