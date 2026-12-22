@@ -82,7 +82,7 @@ A normal install performs all of these steps:
 1. Installs the packages in `packages/arch.txt`, including Hyprland, UWSM,
    Caelestia, Kitty, Foot, GTK4/libadwaita/gtk4-layer-shell, Qt5Compat,
    jq, Lua, Python Pillow, FFmpeg, audio/network utilities, and build
-   dependencies.
+   dependencies, then installs `pyroclear` into `~/.cargo/bin` with Cargo.
 2. Bootstraps `paru` if neither `paru` nor `yay` is available, builds the
    ARM-only Caelestia dependencies (`libcava`, `python-materialyoucolor`) from
    AUR source when needed, and installs `caelestia-shell`.
@@ -167,8 +167,8 @@ After logging in:
 - **Kitty appearance:** matches Foot's font, size, opacity, blur, padding,
   and palette, with cursor trails enabled. New Foot and Kitty windows replay
   the last saved Caelestia terminal palette, so they follow wallpaper/scheme
-  changes made after the window was opened. `clear` uses
-  `pyroclear --random` when `pyroclear` is installed.
+  changes made after the window was opened. The installer adds `pyroclear`
+  via Cargo, so `clear` uses `pyroclear --random` when available.
 - **Desktop shell:** Caelestia bar/drawers should appear. `Super + Space`
   opens the launcher, `Super + A` the dashboard, `Super + W` / `Super + comma`
   Caelestia settings (Nexus), and `Super + Escape` the session menu.
