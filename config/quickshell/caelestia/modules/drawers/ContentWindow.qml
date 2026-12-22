@@ -192,6 +192,9 @@ StyledWindow {
             id: dashBg
 
             panel: panels.dashboard
+            // A hidden dashboard must not keep the border's deformation spring ticking.
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: 0.1
         }
 
