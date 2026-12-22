@@ -6,6 +6,8 @@ if [ -r "$settings" ]; then
     . "$settings"
 fi
 if [ "${CAELESTIA_VIRGL_WORKAROUND:-0}" = 1 ]; then
+    # Select the child-environment rule in kitty.conf as well.
+    export CAELESTIA_VIRGL_WORKAROUND
     export LIBGL_ALWAYS_SOFTWARE=1
 fi
 exec /usr/bin/kitty "$@"
