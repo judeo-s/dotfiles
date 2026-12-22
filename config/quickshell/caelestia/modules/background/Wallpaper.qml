@@ -37,7 +37,7 @@ Item {
         } else {
             current = imgComp.createObject(this, {
                 path: source,
-                transitionStyle: completed ? Math.floor(Math.random() * 16) : -1
+                transitionStyle: completed ? Math.floor(Math.random() * 32) : -1
             });
         }
     }

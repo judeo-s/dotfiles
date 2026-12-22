@@ -95,7 +95,8 @@ A normal install performs all of these steps:
 7. Deploys `config/quickshell/caelestia` and
    `config/quickshell/hyprquickpaper` as partial Quickshell configs so
    sibling Quickshell configs are preserved, including the custom wallpaper
-   reveal shader (`.frag` + compiled `.frag.qsb`) and the wallpaper picker.
+   reveal shader (`.frag` + compiled `.frag.qsb`, 32 randomized dark-edged
+   transition styles) and the wallpaper picker.
 8. Installs Caelestia templates in `~/.config/caelestia/templates` and links
    `~/.config/starship.toml` to the generated palette in
    `~/.local/state/caelestia/theme/starship.toml`, so the prompt follows theme
