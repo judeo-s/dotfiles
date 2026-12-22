@@ -38,58 +38,58 @@ color_scheme=6
 
 # Custom color definitions using template variables
 # Main interface colors
-color_background=#0f0f00
-color_text=#fefdb8
-color_highlight=#fff2ae
-color_selected=#1a1b00
+color_background=#190b00
+color_text=#ffe0c2
+color_highlight=#ff9f4b
+color_selected=#281500
 
 # CPU meter colors (gradient)
-color_cpu_low=#e6e580
-color_cpu_med=#fff1bd
-color_cpu_high=#e1ab3c
+color_cpu_low=#ffdaa8
+color_cpu_med=#ffeee1
+color_cpu_high=#ff9b62
 
 # Memory meter colors
-color_mem_used=#75cf9d
-color_mem_buffers=#dce697
+color_mem_used=#ffa2bd
+color_mem_buffers=#ffdb94
 color_mem_cache=#b3d27e
-color_mem_available=#e6e580
+color_mem_available=#ffdaa8
 
 # Process list colors
-color_process_normal=#fefdb8
-color_process_running=#e6e580
-color_process_sleeping=#787840
-color_process_zombie=#e1ab3c
-color_process_stopped=#fff1bd
+color_process_normal=#ffe0c2
+color_process_running=#ffdaa8
+color_process_sleeping=#976d3d
+color_process_zombie=#ff9b62
+color_process_stopped=#ffeee1
 
 # Header and border colors
-color_header=#aeae71
-color_border=#787840
-color_separator=#4a4a17
+color_header=#d2a26d
+color_border=#976d3d
+color_separator=#634015
 
 # Function key colors
-color_function_key=#d2f979
-color_function_desc=#fefdb8
+color_function_key=#ffe394
+color_function_desc=#ffe0c2
 
 # Tree view colors
-color_tree_line=#787840
-color_tree_collapsed=#fff2ae
-color_tree_expanded=#e7e959
+color_tree_line=#976d3d
+color_tree_collapsed=#ff9f4b
+color_tree_expanded=#ffa52a
 
 # Load average colors
-color_load_low=#e6e580
-color_load_med=#fff1bd
-color_load_high=#e1ab3c
+color_load_low=#ffdaa8
+color_load_med=#ffeee1
+color_load_high=#ff9b62
 
 # Priority colors
-color_priority_high=#e1ab3c
-color_priority_normal=#fefdb8
-color_priority_low=#787840
+color_priority_high=#ff9b62
+color_priority_normal=#ffe0c2
+color_priority_low=#976d3d
 
 # Swap meter colors
-color_swap_used=#e0b971
-color_swap_cache=#e8cb7f
+color_swap_used=#f6ae86
+color_swap_cache=#ffc192
 
 # Temperature colors (if enabled)
-color_temp_cool=#e6e580
-color_temp_warm=#fff1bd
-color_temp_hot=#e1ab3c
+color_temp_cool=#ffdaa8
+color_temp_warm=#ffeee1
+color_temp_hot=#ff9b62
