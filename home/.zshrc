@@ -15,6 +15,10 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 
 #PROMPT='%F{blue}%~%f %# '
 
+# rust binaries
+export PATH="$HOME/.cargo/bin:$PATH"
+
+# alias
 if command -v eza >/dev/null 2>&1; then
     alias ls='eza --icons=auto --group-directories-first'
 else
@@ -22,6 +26,9 @@ else
 fi
 alias grep='grep --color=auto'
 alias v='nvim'
+if command -v pyroclear >/dev/null 2>&1; then
+    alias clear='pyroclear --random'
+fi
 
 export EDITOR='nvim'
 
@@ -32,9 +39,10 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
 # Caelestia recolors open terminals when the scheme changes. Replay the last
-# saved palette in new Foot windows so they start with the same colours.
+# saved palette in new Foot and Kitty windows so they start with the same colours.
 caelestia_palette="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/sequences.txt"
-if [[ -o interactive && -t 1 && "$TERM" == foot* && -r "$caelestia_palette" ]]; then
+if [[ -o interactive && -t 1 && -r "$caelestia_palette" ]] &&
+    [[ "$TERM" == foot* || "$TERM" == xterm-kitty* || -n "${KITTY_WINDOW_ID:-}" ]]; then
     cat -- "$caelestia_palette"
 fi
 unset caelestia_palette

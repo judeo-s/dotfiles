@@ -100,6 +100,9 @@ class DeployTests(unittest.TestCase):
             self.assertIn("LIBGL_ALWAYS_SOFTWARE", wrapper.read_text())
             self.assertIn("machine.env", wrapper.read_text())
             self.assertIn("$HOME/.local/bin", (home / ".zshrc").read_text())
+            zshrc = (home / ".zshrc").read_text()
+            self.assertIn("KITTY_WINDOW_ID", zshrc)
+            self.assertIn("pyroclear --random", zshrc)
 
     def test_full_install_restores_wallpaper_and_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -165,7 +165,10 @@ After logging in:
   `~/.local/bin/kitty` forces Mesa software rendering for Kitty only; check
   `~/.config/caelestia/machine.env` contains `CAELESTIA_VIRGL_WORKAROUND=1`.
 - **Kitty appearance:** matches Foot's font, size, opacity, blur, padding,
-  and palette, with cursor trails enabled.
+  and palette, with cursor trails enabled. New Foot and Kitty windows replay
+  the last saved Caelestia terminal palette, so they follow wallpaper/scheme
+  changes made after the window was opened. `clear` uses
+  `pyroclear --random` when `pyroclear` is installed.
 - **Desktop shell:** Caelestia bar/drawers should appear. `Super + Space`
   opens the launcher, `Super + A` the dashboard, `Super + W` / `Super + comma`
   Caelestia settings (Nexus), and `Super + Escape` the session menu.
