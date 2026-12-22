@@ -3,51 +3,51 @@
 # Colors must be specified as 6-digit hex values without # prefix
 
 # Background colors
-background = #0f0f00
-selected_bg = #1a1b00
-header_bg = #272700
+background = #190b00
+selected_bg = #281500
+header_bg = #392000
 
 # Text colors
-text = #fefdb8
-selected_text = #fff2ae
-header_text = #aeae71
-inactive_text = #787840
+text = #ffe0c2
+selected_text = #ff9f4b
+header_text = #d2a26d
+inactive_text = #976d3d
 
 # GPU utilization colors (gradient from low to high)
-gpu_util_low = #e6e580
-gpu_util_med = #fff1bd
-gpu_util_high = #e1ab3c
+gpu_util_low = #ffdaa8
+gpu_util_med = #ffeee1
+gpu_util_high = #ff9b62
 
 # Memory usage colors
-memory_low = #dce697
+memory_low = #ffdb94
 memory_med = #b3d27e
-memory_high = #75cf9d
+memory_high = #ffa2bd
 
 # Temperature colors (cool to hot)
-temp_cool = #e6e580
-temp_warm = #fff1bd
-temp_hot = #e1ab3c
+temp_cool = #ffdaa8
+temp_warm = #ffeee1
+temp_hot = #ff9b62
 
 # Power usage colors
-power_low = #e6e580
-power_med = #e8cb7f
-power_high = #e0b971
+power_low = #ffdaa8
+power_med = #ffc192
+power_high = #f6ae86
 
 # Process list colors
-process_normal = #fefdb8
-process_highlight = #fff2ae
-process_killed = #e1ab3c
+process_normal = #ffe0c2
+process_highlight = #ff9f4b
+process_killed = #ff9b62
 
 # Border and separator colors
-border = #787840
-separator = #4a4a17
+border = #976d3d
+separator = #634015
 
 # Chart and graph colors
-chart_line = #d2f979
-chart_fill = #1a1b00
+chart_line = #ffe394
+chart_fill = #281500
 
 # Status indicators
-status_ok = #e6e580
-status_warning = #fff1bd
-status_error = #e1ab3c
-status_info = #75cf9d
+status_ok = #ffdaa8
+status_warning = #ffeee1
+status_error = #ff9b62
+status_info = #ffa2bd

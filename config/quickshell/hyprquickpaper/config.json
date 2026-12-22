@@ -1,7 +1,7 @@
 {
   "wallpaper_path": "~/Pictures/Wallpapers/",
   "cache_path": "~/.cache/quickshell/thumbs/",
-  "active_layout": "layouts/shell-bottom-dock.qml",
+  "active_layout": "layouts/shell-classic.qml",
   "wallpaper_tool": "auto",
   "custom_command": "caelestia wallpaper --file \"$WALLPAPER\"",
   "post_apply": [],
