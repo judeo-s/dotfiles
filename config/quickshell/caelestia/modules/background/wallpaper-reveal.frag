@@ -10,7 +10,6 @@ layout(std140, binding = 0) uniform Params {
     float style;
     float seed;
     vec2 viewportSize;
-    vec4 accentColor;
 } params;
 
 layout(binding = 1) uniform sampler2D source;
@@ -154,6 +153,7 @@ void main() {
     reveal = mix(reveal, 1.0, smoothstep(0.94, 1.0, p));
     edge *= 1.0 - smoothstep(0.85, 1.0, p);
     vec4 image = texture(source, clamp(sampleUV, vec2(0.0), vec2(1.0)));
-    image.rgb = mix(image.rgb, params.accentColor.rgb, edge * 0.65);
+    // Cast a dark shadow along the advancing edge instead of a bright flash.
+    image.rgb *= 1.0 - edge * 0.85;
     fragColor = vec4(image.rgb, image.a * reveal * params.qt_Opacity);
 }

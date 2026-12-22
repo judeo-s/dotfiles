@@ -206,7 +206,6 @@ Item {
                 property real style: frame.transitionStyle
                 property real seed: frame.seed
                 property vector2d viewportSize: Qt.vector2d(width, height)
-                property color accentColor: Colours.palette.m3primary
             }
 
             Anim {
