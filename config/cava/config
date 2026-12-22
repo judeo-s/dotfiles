@@ -21,14 +21,14 @@ style = stereo
 # Color gradient for bars using template variables
 gradient = 1
 gradient_count = 8
-gradient_color_1 = '#8af0f0'
-gradient_color_2 = '#9fecf4'
-gradient_color_3 = '#95e8f6'
-gradient_color_4 = '#74d5e9'
-gradient_color_5 = '#5fcae8'
-gradient_color_6 = '#8cd7f3'
-gradient_color_7 = '#6ccbf5'
-gradient_color_8 = '#abbef0'
+gradient_color_1 = '#ffd9bb'
+gradient_color_2 = '#ffdb94'
+gradient_color_3 = '#e1df87'
+gradient_color_4 = '#f2b2f2'
+gradient_color_5 = '#ffa2bd'
+gradient_color_6 = '#ffbbbf'
+gradient_color_7 = '#ffaaa7'
+gradient_color_8 = '#faab98'
 
 [smoothing]
 # Noise reduction (0-100) - higher = smoother but less responsive
