@@ -12,6 +12,32 @@ Searcher {
     id: root
 
     readonly property string currentNamePath: `${Paths.state}/wallpaper/path.txt`
+    readonly property string transitionStylePath: `${Paths.state}/wallpaper-transition.txt`
+    property int nextTransitionStyle: 0
+
+    function advanceTransitionStyle(): int {
+        const style = nextTransitionStyle;
+        nextTransitionStyle = (style + 1) % 32;
+        transitionStyleStorage.setText(String(nextTransitionStyle));
+        return style;
+    }
+
+    FileView {
+        id: transitionStyleStorage
+
+        printErrors: false
+        preload: true
+        path: root.transitionStylePath
+        onLoaded: {
+            const saved = parseInt(text().trim(), 10);
+            if (!isNaN(saved))
+                root.nextTransitionStyle = ((saved % 32) + 32) % 32;
+        }
+        onLoadFailed: err => {
+            if (err === FileViewError.FileNotFound)
+                Qt.callLater(() => setText("0"));
+        }
+    }
     readonly property list<string> smartArg: GlobalConfig.services.smartScheme ? [] : ["--no-smart"]
     readonly property string fallback: Quickshell.shellPath("assets/wallpaper.webp")
 
