@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Caelestia
@@ -95,8 +94,8 @@ Item {
             implicitHeight: currentItem?.implicitHeight ?? 0
 
             contentX: currentItem?.x ?? 0
-            contentWidth: row.implicitWidth
-            contentHeight: row.implicitHeight
+            contentWidth: repeater.count * width
+            contentHeight: implicitHeight
 
             onContentXChanged: {
                 if (!moving || !currentItem)
@@ -122,34 +121,23 @@ Item {
                     contentX = Qt.binding(() => currentItem?.x ?? 0);
             }
 
-            RowLayout {
-                id: row
+            Repeater {
+                id: repeater
 
-                Repeater {
-                    id: repeater
+                model: ScriptModel {
+                    values: root.dashboardTabs
+                }
 
-                    model: ScriptModel {
-                        values: root.dashboardTabs
-                    }
+                delegate: Loader {
+                    required property int index
+                    required property var modelData
 
-                    delegate: Loader {
-                        id: paneLoader
-
-                        required property int index
-                        required property var modelData
-
-                        Layout.alignment: Qt.AlignTop
-
-                        sourceComponent: modelData.component
-
-                        Component.onCompleted: active = Qt.binding(() => {
-                            if (index === view.currentIndex)
-                                return true;
-                            const vx = Math.floor(view.visibleArea.xPosition * view.contentWidth);
-                            const vex = Math.floor(vx + view.visibleArea.widthRatio * view.contentWidth);
-                            return (vx >= x && vx <= x + implicitWidth) || (vex >= x && vex <= x + implicitWidth);
-                        })
-                    }
+                    // Give unloaded tabs a scroll slot. Loading a page must not
+                    // change the geometry used to decide whether to load it.
+                    x: index * view.width
+                    width: view.width
+                    active: index === view.currentIndex || ((view.moving || scrollAnim.running) && Math.abs(x - view.contentX) < view.width)
+                    sourceComponent: modelData.component
                 }
             }
 
@@ -183,7 +171,7 @@ Item {
             }
 
             Behavior on contentX {
-                Anim {}
+                Anim { id: scrollAnim }
             }
         }
     }

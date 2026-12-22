@@ -37,18 +37,18 @@ Item {
 
         Resource {
             icon: "memory"
-            value: Cpu.percentage
+            usage: Cpu.percentage
         }
 
         Resource {
             icon: "memory_alt"
-            value: Memory.percentage
+            usage: Memory.percentage
             fgColour: Colours.palette.m3tertiary
         }
 
         Resource {
             icon: "hard_disk"
-            value: Storage.percentage
+            usage: Storage.percentage
             fgColour: Colours.palette.m3secondary
         }
     }
@@ -56,14 +56,14 @@ Item {
         id: res
 
         required property string icon
+        required property real usage
 
         Layout.fillHeight: true
         implicitSize: height
         strokeWidth: Tokens.sizes.dashboard.resourceProgressThickness
 
-        Behavior on clampedVal {
-            Anim {}
-        }
+        // Paint the sampled percentage once instead of animating between ticks.
+        value: Math.round(usage * 100) / 100
 
         MaterialIcon {
             anchors.centerIn: parent
