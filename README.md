@@ -151,11 +151,11 @@ start it manually from a TTY:
 uwsm start hyprland.desktop
 ```
 
-Caelestia starts automatically from Hyprland's `hyprland.start` hook. To start
-or restart it manually inside Hyprland:
+Caelestia starts automatically from Hyprland's `hyprland.start` hook. To restart
+it manually inside Hyprland with the graphics settings for this machine:
 
 ```bash
-sh ~/.config/caelestia/start.sh
+sh ~/.config/caelestia/start.sh --restart
 ```
 
 ### 6. Verify the desktop
@@ -165,6 +165,10 @@ After logging in:
 - **Terminal:** `Super + Enter` opens Kitty. On VirGL VMs the wrapper
   `~/.local/bin/kitty` forces Mesa software rendering for Kitty only; check
   `~/.config/caelestia/machine.env` contains `CAELESTIA_VIRGL_WORKAROUND=1`.
+- **Graphics scoping:** on VirGL VMs, Quickshell runs on VirGL while Kitty uses
+  software rendering. Kitty’s config removes `LIBGL_ALWAYS_SOFTWARE` from
+  programs launched inside it, and `~/.config/caelestia/start.sh` clears it
+  before restarting Quickshell.
 - **Kitty appearance:** matches Foot's font, size, opacity, blur, padding,
   and palette, with cursor trails enabled. New Foot and Kitty windows replay
   the last saved Caelestia terminal palette, so they follow wallpaper/scheme

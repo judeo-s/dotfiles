@@ -104,6 +104,20 @@ class DeployTests(unittest.TestCase):
             self.assertIn("KITTY_WINDOW_ID", zshrc)
             self.assertIn("pyroclear --random", zshrc)
 
+    def test_virgl_graphics_are_scoped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            self.deploy(home, "--only", "all")
+            start = home / ".config/caelestia/start.sh"
+            self.assertIn("unset LIBGL_ALWAYS_SOFTWARE", start.read_text())
+            kitty = home / ".config/kitty/kitty.conf"
+            self.assertIn("globinclude virgl-${CAELESTIA_VIRGL_WORKAROUND}.conf", kitty.read_text())
+            fragment = home / ".config/kitty/virgl-1.conf"
+            self.assertTrue(fragment.is_file())
+            text = fragment.read_text()
+            self.assertIn("env LIBGL_ALWAYS_SOFTWARE", text)
+            self.assertIn("env CAELESTIA_VIRGL_WORKAROUND", text)
+
     def test_full_install_restores_wallpaper_and_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

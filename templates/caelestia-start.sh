@@ -6,6 +6,9 @@ if [ -r "$settings" ]; then
 fi
 export QT_QPA_PLATFORM=wayland
 if [ "${CAELESTIA_VIRGL_WORKAROUND:-0}" = 1 ]; then
+    # Kitty needs software GL on this VM; the shell needs VirGL, even when
+    # restarted from an older terminal that still exports the Kitty override.
+    unset LIBGL_ALWAYS_SOFTWARE
     # Tested on the Apple M4 / VirGL VM: Qt otherwise gets GL 2.1 and panel
     # background shaders fail. Do not enable by default on physical hardware.
     export QSG_RHI_BACKEND=opengl
