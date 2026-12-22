@@ -17,7 +17,7 @@ Searcher {
 
     function advanceTransitionStyle(): int {
         const style = nextTransitionStyle;
-        nextTransitionStyle = (style + 1) % 32;
+        nextTransitionStyle = (style + 1) % 64;
         transitionStyleStorage.setText(String(nextTransitionStyle));
         return style;
     }
@@ -31,7 +31,7 @@ Searcher {
         onLoaded: {
             const saved = parseInt(text().trim(), 10);
             if (!isNaN(saved))
-                root.nextTransitionStyle = ((saved % 32) + 32) % 32;
+                root.nextTransitionStyle = ((saved % 64) + 64) % 64;
         }
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound)

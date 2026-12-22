@@ -1,30 +1,30 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[░▒▓](#89efff)\
+[░▒▓](#ff9067)\
 $os\
-[](bg:#00e7fe fg:#89efff)\
+[](bg:#ff7946 fg:#ff9067)\
 $directory\
-[](fg:#00e7fe bg:#00677c)\
+[](fg:#ff7946 bg:#9b4500)\
 $git_branch\
 $git_status\
-[](fg:#00677c bg:#00232c)\
+[](fg:#9b4500 bg:#391500)\
 $nodejs\
 $bun\
 $rust\
 $golang\
 $php\
-[](fg:#00232c bg:#00161c)\
+[](fg:#391500 bg:#260c00)\
 $time\
-[ ](fg:#00161c)\
+[ ](fg:#260c00)\
 \n$character"""
 
 [character]
-success_symbol = "[❯](bold #89efff)"
+success_symbol = "[❯](bold #ff9067)"
 error_symbol = "[❯](bold #ff716c)"
 
 [directory]
-style = "fg:#004f58 bg:#00e7fe"
+style = "fg:#441100 bg:#ff7946"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -37,46 +37,46 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:#00677c"
-format = '[[ $symbol $branch ](fg:#89efff bg:#00677c)]($style)'
+style = "bg:#9b4500"
+format = '[[ $symbol $branch ](fg:#ff9067 bg:#9b4500)]($style)'
 
 [git_status]
-style = "bg:#00677c"
-format = '[[($all_status$ahead_behind )](fg:#89efff bg:#00677c)]($style)'
+style = "bg:#9b4500"
+format = '[[($all_status$ahead_behind )](fg:#ff9067 bg:#9b4500)]($style)'
 
 [nodejs]
 symbol = ""
-style = "bg:#00232c"
-format = '[[ $symbol ($version) ](fg:#89efff bg:#00232c)]($style)'
+style = "bg:#391500"
+format = '[[ $symbol ($version) ](fg:#ff9067 bg:#391500)]($style)'
 
 [bun]
 symbol = ""
-style = "bg:#00232c"
-format = '[[ $symbol ($version) ](fg:#89efff bg:#00232c)]($style)'
+style = "bg:#391500"
+format = '[[ $symbol ($version) ](fg:#ff9067 bg:#391500)]($style)'
 
 [rust]
 symbol = ""
-style = "bg:#00232c"
-format = '[[ $symbol ($version) ](fg:#89efff bg:#00232c)]($style)'
+style = "bg:#391500"
+format = '[[ $symbol ($version) ](fg:#ff9067 bg:#391500)]($style)'
 
 [golang]
 symbol = ""
-style = "bg:#00232c"
-format = '[[ $symbol ($version) ](fg:#89efff bg:#00232c)]($style)'
+style = "bg:#391500"
+format = '[[ $symbol ($version) ](fg:#ff9067 bg:#391500)]($style)'
 
 [php]
 symbol = ""
-style = "bg:#00232c"
-format = '[[ $symbol ($version) ](fg:#89efff bg:#00232c)]($style)'
+style = "bg:#391500"
+format = '[[ $symbol ($version) ](fg:#ff9067 bg:#391500)]($style)'
 
 [time]
 disabled = false
 time_format = "%R" # Hour:Minute Format
-style = "bg:#00161c"
-format = '[[  $time ](fg:#7fb3c3 bg:#00161c)]($style)'
+style = "bg:#260c00"
+format = '[[  $time ](fg:#db9d7b bg:#260c00)]($style)'
 
 [os]
-style = "bg:#89efff fg:#005963"
+style = "bg:#ff9067 fg:#581900"
 format = "[ $symbol ]($style)"
 disabled = false
 
