@@ -13,6 +13,12 @@ fi
 mapfile -t packages < <(awk 'NF && $1 !~ /^#/ {print $1}' "$ROOT/packages/arch.txt")
 sudo pacman -Syu --needed "${packages[@]}"
 
+# Used by the zsh clear alias; install into the user-owned Cargo prefix.
+pyroclear_bin="${CARGO_HOME:-$HOME/.cargo}/bin/pyroclear"
+if [[ ! -x "$pyroclear_bin" ]]; then
+    cargo install --locked pyroclear
+fi
+
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-build"
 mkdir -p "$cache"
 if command -v paru >/dev/null 2>&1; then
