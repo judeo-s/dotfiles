@@ -170,10 +170,12 @@ After logging in:
   programs launched inside it, and `~/.config/caelestia/start.sh` clears it
   before restarting Quickshell.
 - **Kitty appearance:** matches Foot's font, size, opacity, blur, padding,
-  and palette, with cursor trails enabled. New Foot and Kitty windows replay
-  the last saved Caelestia terminal palette, so they follow wallpaper/scheme
-  changes made after the window was opened. The installer adds `pyroclear`
-  via Cargo, so `clear` uses `pyroclear --random` when available.
+  and palette, with cursor trails enabled. The Kitty wrapper converts the saved
+  Caelestia palette to `caelestia-theme.conf` before the window is mapped, so
+  new windows start in the current scheme without a default-theme flash; the
+  generated file is not tracked. Foot and already-open Kitty windows still replay
+  palette changes live. The installer adds `pyroclear` via Cargo, so `clear`
+  uses `pyroclear --random` when available.
 - **Desktop shell:** Caelestia bar/drawers should appear. `Super + Space`
   opens the launcher, `Super + A` the dashboard, `Super + W` / `Super + comma`
   Caelestia settings (Nexus), and `Super + Escape` the session menu.

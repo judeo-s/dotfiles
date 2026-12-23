@@ -99,6 +99,8 @@ class DeployTests(unittest.TestCase):
             self.assertTrue(os.access(wrapper, os.X_OK))
             self.assertIn("LIBGL_ALWAYS_SOFTWARE", wrapper.read_text())
             self.assertIn("machine.env", wrapper.read_text())
+            self.assertIn("sequences.txt", wrapper.read_text())
+            self.assertIn("caelestia-theme.conf", wrapper.read_text())
             self.assertIn("$HOME/.local/bin", (home / ".zshrc").read_text())
             zshrc = (home / ".zshrc").read_text()
             self.assertIn("KITTY_WINDOW_ID", zshrc)

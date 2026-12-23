@@ -15,7 +15,7 @@ CONFIGS = [
 ]
 NVIM = ["init.lua", "lazy-lock.json", "lua", "README.md", "BINDINGS.md", "prettierrc.json", ".prettierrc.json"]
 THEMES = ["BetterDiscord", "Vencord", "Equicord", "legcord", "vesktop", "equibop"]
-EXCLUDED = {".git", "__pycache__", ".DS_Store", "node_modules", "machine.lua", "machine.env"}
+EXCLUDED = {".git", "__pycache__", ".DS_Store", "node_modules", "machine.lua", "machine.env", "caelestia-theme.conf"}
 
 
 def copy(source, dest):
