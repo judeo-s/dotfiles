@@ -10,4 +10,37 @@ if [ "${CAELESTIA_VIRGL_WORKAROUND:-0}" = 1 ]; then
     export CAELESTIA_VIRGL_WORKAROUND
     export LIBGL_ALWAYS_SOFTWARE=1
 fi
+
+# Caelestia stores the current terminal palette as OSC sequences. Convert them
+# to Kitty options before the window is mapped, so new windows start with the
+# live palette instead of flashing the hardcoded fallback colours.
+sequences="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/sequences.txt"
+theme="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/caelestia-theme.conf"
+if command -v python3 >/dev/null 2>&1; then
+    python3 - "$sequences" >"$theme" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+data = source.read_text() if source.exists() else ""
+pattern = re.compile(r"\x1b\]([0-9]+(?:;[0-9]+)*);rgb:([0-9a-fA-F]{2})/([0-9a-fA-F]{2})/([0-9a-fA-F]{2})\x1b\\")
+colours = {code: f"#{r}{g}{b}".lower() for code, r, g, b in pattern.findall(data)}
+
+if foreground := colours.get("10"):
+    print(f"foreground {foreground}")
+    print(f"selection_foreground {foreground}")
+if background := colours.get("11"):
+    print(f"background {background}")
+if cursor := colours.get("12"):
+    print(f"cursor {cursor}")
+if selection := colours.get("17"):
+    print(f"selection_background {selection}")
+for index in range(19):
+    if colour := colours.get(f"4;{index}"):
+        print(f"color{index} {colour}")
+PY
+else
+    : >"$theme"
+fi
 exec /usr/bin/kitty "$@"
