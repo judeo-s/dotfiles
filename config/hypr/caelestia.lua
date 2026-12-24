@@ -25,6 +25,7 @@ end)
 
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"), { description = "Open app launcher" })
 hl.bind("SUPER + A", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"), { description = "Toggle dashboard" })
+hl.bind("SUPER + N", hl.dsp.exec_cmd("caelestia shell drawers toggle sidebar"), { description = "Toggle notification sidebar" })
 hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("caelestia clipboard"), { description = "Open clipboard history" })
 -- Nexus contains the wallpaper picker and shell settings.
 hl.bind("SUPER + W", hl.dsp.exec_cmd("caelestia shell nexus open"), { description = "Open Caelestia settings" })
