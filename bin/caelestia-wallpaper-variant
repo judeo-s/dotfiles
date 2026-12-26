@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Pick the Caelestia scheme variant from a wallpaper's colourfulness.
+#
+# Runs as the `wallpaper.postHook` from ~/.config/caelestia/cli.json, so
+# Caelestia passes THUMBNAIL_PATH and WALLPAPER_PATH in the environment.
+# Black-and-white wallpapers get the `monochrome` variant so the theme stays
+# white/black/grey instead of being tinted by the seed colour; colourful
+# wallpapers keep the `vibrant` variant.
+set -u
+
+image="${THUMBNAIL_PATH:-${WALLPAPER_PATH:-}}"
+if [ -z "$image" ] || [ ! -f "$image" ] || ! command -v python3 >/dev/null 2>&1; then
+    exit 0
+fi
+
+target=$(python3 - "$image" <<'PY'
+import sys
+from PIL import Image
+
+# Hasler-Süsstrunk colourfulness, the same metric Caelestia's smart variant
+# selection uses (caelestia.utils.colourfulness); 10 is its "neutral" cutoff.
+image = Image.open(sys.argv[1]).convert("RGB")
+image.thumbnail((64, 64))
+pixels = list(image.getdata())
+if not pixels:
+    raise SystemExit(0)
+rg = [abs(r - g) for r, g, b in pixels]
+yb = [abs(0.5 * (r + g) - b) for r, g, b in pixels]
+mean = lambda v: sum(v) / len(v)
+std = lambda v, m: (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5
+mrg, myb = mean(rg), mean(yb)
+colourfulness = (std(rg, mrg) ** 2 + std(yb, myb) ** 2) ** 0.5 + 0.3 * (mrg ** 2 + myb ** 2) ** 0.5
+print("monochrome" if colourfulness < 10 else "vibrant")
+PY
+) || exit 0
+[ -n "$target" ] || exit 0
+
+current=$(caelestia scheme get --variant 2>/dev/null) || exit 0
+[ "$target" != "$current" ] && caelestia scheme set --variant "$target"
+exit 0

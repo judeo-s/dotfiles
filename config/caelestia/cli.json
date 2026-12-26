@@ -3,6 +3,6 @@
     "postHook": "hyprctl reload config-only"
   },
   "wallpaper": {
-    "postHook": "if [ \"$SCHEME_VARIANT\" != vibrant ]; then caelestia scheme set -v vibrant; fi"
+    "postHook": "caelestia-wallpaper-variant"
   }
 }

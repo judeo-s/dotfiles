@@ -186,6 +186,11 @@ After logging in:
   `Super + Ctrl + W` opens the picker's layout settings. Starship follows
   the saved Caelestia palette automatically. The optional standalone picker
   is also available as `python ~/.config/caelestia/wallpaper-picker.py`.
+  The `wallpaper.postHook` in `~/.config/caelestia/cli.json` runs
+  `caelestia-wallpaper-variant`, which measures the new wallpaper's
+  colourfulness and switches the dynamic scheme variant to `monochrome` for
+  black-and-white wallpapers (giving white/black/grey themes) and back to
+  `vibrant` for colourful ones.
 - **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing
   Hyprland keybinds. Launch it again (or press `Esc`) to close it, and use
   `--print` or `--search` when running `hyprkcs` from a terminal. Upstream

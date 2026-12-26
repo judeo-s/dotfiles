@@ -106,6 +106,20 @@ class DeployTests(unittest.TestCase):
             self.assertIn("KITTY_WINDOW_ID", zshrc)
             self.assertIn("pyroclear --random", zshrc)
 
+    def test_wallpaper_variant_hook_is_deployed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            self.deploy(home, "--only", "all")
+            hook = home / ".local/bin/caelestia-wallpaper-variant"
+            self.assertTrue(hook.is_file())
+            self.assertTrue(os.access(hook, os.X_OK))
+            text = hook.read_text()
+            self.assertIn("THUMBNAIL_PATH", text)
+            self.assertIn("monochrome", text)
+            self.assertIn("vibrant", text)
+            cli = (home / ".config/caelestia/cli.json").read_text()
+            self.assertIn("caelestia-wallpaper-variant", cli)
+
     def test_virgl_graphics_are_scoped(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
