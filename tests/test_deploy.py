@@ -125,7 +125,7 @@ class DeployTests(unittest.TestCase):
             home = Path(directory)
             self.deploy(home, "--only", "all")
             start = home / ".config/caelestia/start.sh"
-            self.assertIn("export LIBGL_ALWAYS_SOFTWARE=1", start.read_text())
+            self.assertIn("unset LIBGL_ALWAYS_SOFTWARE", start.read_text())
             kitty = home / ".config/kitty/kitty.conf"
             self.assertIn("globinclude virgl-${CAELESTIA_VIRGL_WORKAROUND}.conf", kitty.read_text())
             fragment = home / ".config/kitty/virgl-1.conf"
@@ -133,6 +133,12 @@ class DeployTests(unittest.TestCase):
             text = fragment.read_text()
             self.assertIn("env LIBGL_ALWAYS_SOFTWARE", text)
             self.assertIn("env CAELESTIA_VIRGL_WORKAROUND", text)
+
+    def test_panel_backgrounds_detach_when_hidden(self):
+        source = ROOT / "config/quickshell/caelestia/modules/drawers/ContentWindow.qml"
+        text = source.read_text()
+        # Every PanelBg must leave the blob group while its panel is hidden.
+        self.assertEqual(text.count("group: visible ? blobGroup : null"), 8)
 
     def test_full_install_restores_wallpaper_and_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:

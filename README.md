@@ -165,12 +165,13 @@ After logging in:
 - **Terminal:** `Super + Enter` opens Kitty. On VirGL VMs the wrapper
   `~/.local/bin/kitty` forces Mesa software rendering for Kitty only; check
   `~/.config/caelestia/machine.env` contains `CAELESTIA_VIRGL_WORKAROUND=1`.
-- **Graphics scoping:** on VirGL VMs, both Quickshell and Kitty use Mesa
-  software rendering — Mesa 26.3.3's virgl driver breaks Qt Quick rendering
-  (flickering shell, missing wallpaper), and the dashboard CPU fixes keep
-  software rendering cheap. Kitty’s config removes `LIBGL_ALWAYS_SOFTWARE`
-  from programs launched inside it, and `~/.config/caelestia/start.sh` sets it
-  before starting or restarting Quickshell.
+- **Graphics scoping:** on VirGL VMs, Quickshell runs on VirGL while Kitty uses
+  software rendering. Kitty’s config removes `LIBGL_ALWAYS_SOFTWARE` from
+  programs launched inside it, and `~/.config/caelestia/start.sh` clears it
+  before restarting Quickshell. Every drawer’s `PanelBg` is detached from the
+  blob group while its panel is hidden, so closed panels cannot keep the
+  deformation springs ticking (which caused flicker and ~250% CPU after a
+  drawer had been opened).
 - **Kitty appearance:** matches Foot's font, size, opacity, blur, padding,
   and palette, with cursor trails enabled. The Kitty wrapper converts the saved
   Caelestia palette to `caelestia-theme.conf` before the window is mapped, so

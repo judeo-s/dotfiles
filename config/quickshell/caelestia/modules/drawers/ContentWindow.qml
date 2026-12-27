@@ -202,6 +202,8 @@ StyledWindow {
             id: launcherBg
 
             panel: panels.launcher
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: 0.1
         }
 
@@ -209,6 +211,8 @@ StyledWindow {
             id: sessionBg
 
             panel: panels.sessionWrapper
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: 0.2
             x: panels.sessionWrapper.x + panels.session.x + bar.implicitWidth
             implicitWidth: panels.session.width
@@ -218,6 +222,8 @@ StyledWindow {
             id: sidebarBg
 
             panel: panels.sidebar
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: 0.03
             implicitHeight: panel.height * (1 / rawDeformMatrix.m22) + 2
             exclude: panels.sidebar.offsetScale > 0.08 ? [] : [utilsBg]
@@ -228,6 +234,8 @@ StyledWindow {
             id: osdBg
 
             panel: panels.osdWrapper
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: 0.25
             x: panels.osdWrapper.x + panels.osd.x + bar.implicitWidth
             implicitWidth: panels.osd.width
@@ -237,12 +245,16 @@ StyledWindow {
             id: notifsBg
 
             panel: panels.notifications
+            visible: panel.visible
+            group: visible ? blobGroup : null
         }
 
         PanelBg {
             id: utilsBg
 
             panel: panels.utilities
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: panels.sidebar.visible ? 0.1 : 0.15
             exclude: panels.sidebar.offsetScale > 0.08 ? [] : [sidebarBg]
             topLeftRadius: Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius
@@ -255,6 +267,8 @@ StyledWindow {
             property real extraWidth: panels.popouts.isDetached ? 0 : 0.2
 
             panel: panels.popoutsWrapper
+            visible: panel.visible
+            group: visible ? blobGroup : null
             deformAmount: panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1
             x: panels.popoutsWrapper.x + panels.popouts.x + bar.implicitWidth - panels.popouts.width * extraWidth
             implicitWidth: panels.popouts.width * (1 + extraWidth)
