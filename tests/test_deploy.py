@@ -125,7 +125,7 @@ class DeployTests(unittest.TestCase):
             home = Path(directory)
             self.deploy(home, "--only", "all")
             start = home / ".config/caelestia/start.sh"
-            self.assertIn("unset LIBGL_ALWAYS_SOFTWARE", start.read_text())
+            self.assertIn("export LIBGL_ALWAYS_SOFTWARE=1", start.read_text())
             kitty = home / ".config/kitty/kitty.conf"
             self.assertIn("globinclude virgl-${CAELESTIA_VIRGL_WORKAROUND}.conf", kitty.read_text())
             fragment = home / ".config/kitty/virgl-1.conf"
