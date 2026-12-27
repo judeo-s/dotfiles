@@ -105,6 +105,8 @@ class DeployTests(unittest.TestCase):
             zshrc = (home / ".zshrc").read_text()
             self.assertIn("KITTY_WINDOW_ID", zshrc)
             self.assertIn("pyroclear --random", zshrc)
+            self.assertIn("copy()", zshrc)
+            self.assertIn("]52;c;", zshrc)
 
     def test_wallpaper_variant_hook_is_deployed(self):
         with tempfile.TemporaryDirectory() as directory:

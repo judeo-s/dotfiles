@@ -179,6 +179,12 @@ After logging in:
   generated file is not tracked. Foot and already-open Kitty windows still replay
   palette changes live. The installer adds `pyroclear` via Cargo, so `clear`
   uses `pyroclear --random` when available.
+- **Clipboard over SSH:** the `copy` shell function sends a file (`copy FILE`)
+  or piped stdin (`command | copy`) to the local clipboard via OSC 52, so it
+  works through SSH without a shared X/Wayland clipboard. Inside tmux the
+  sequence is wrapped for passthrough, which requires
+  `set -g allow-passthrough on` in tmux.conf; very large payloads may exceed
+  the terminal's OSC 52 size cap.
 - **Desktop shell:** Caelestia bar/drawers should appear. `Super + Space`
   opens the launcher, `Super + A` the dashboard, `Super + W` / `Super + comma`
   Caelestia settings (Nexus), and `Super + Escape` the session menu.
