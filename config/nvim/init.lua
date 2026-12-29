@@ -1,3 +1,4 @@
+require("config.compat")
 require("config.options")
 require("config.autocmds")
 require("config.keymaps")
