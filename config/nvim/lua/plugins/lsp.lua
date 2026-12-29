@@ -445,6 +445,28 @@ return {
 	-- lsp saga
 	{
 		"nvimdev/lspsaga.nvim",
+		build = function(plugin)
+			-- lspsaga's winbar crashes when a treesitter node has
+			-- containerName = vim.NIL; make stl_escape tolerate non-strings.
+			local path = plugin.dir .. "/lua/lspsaga/symbol/winbar.lua"
+			local file = io.open(path, "r")
+			if not file then
+				return
+			end
+			local text = file:read("*a")
+			file:close()
+			local old = "local function stl_escape(str)\n  return str:gsub('%%', '')\nend"
+			local fixed = "local function stl_escape(str)\n  if type(str) ~= 'string' then\n    return ''\n  end\n  return str:gsub('%%', '')\nend"
+			local first = text:find(old, 1, true)
+			if first then
+				text = text:sub(1, first - 1) .. fixed .. text:sub(first + #old)
+				local out = io.open(path, "w")
+				if out then
+					out:write(text)
+					out:close()
+				end
+			end
+		end,
 		config = function()
 			require("lspsaga").setup({
 				symbol_in_winbar = {
