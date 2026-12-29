@@ -74,4 +74,77 @@ return {
 			--vim.cmd.colorscheme("kanagawa-dragon")
 		end,
 	},
+	-- colorscheme : Tokyo Night
+	{
+		"folke/tokyonight.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("tokyonight-night")
+		end,
+	},
+	-- colorscheme : Rose Pine
+	{
+		"rose-pine/neovim",
+		name = "rose-pine",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("rose-pine-moon")
+		end,
+	},
+	-- colorscheme : Everforest
+	{
+		"neanias/everforest-nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("everforest")
+		end,
+	},
+	-- colorscheme : Dracula
+	{
+		"Mofiqul/dracula.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("dracula")
+		end,
+	},
+	-- colorscheme : Nordic
+	{
+		"AlexvZyl/nordic.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("nordic")
+		end,
+	},
+	-- colorscheme : Cyberdream
+	{
+		"scottmckendry/cyberdream.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("cyberdream")
+		end,
+	},
+	-- colorscheme : Solarized Osaka
+	{
+		"craftzdog/solarized-osaka.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("solarized-osaka")
+		end,
+	},
+	-- colorscheme : Nightfox
+	{
+		"EdenEast/nightfox.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("carbonfox")
+		end,
+	},
+	-- colorscheme : Moonfly
+	{
+		"bluz71/vim-moonfly-colors",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("moonfly")
+		end,
+	},
 }
