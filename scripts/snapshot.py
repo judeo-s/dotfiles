@@ -13,7 +13,7 @@ CONFIGS = [
     "quickshell/caelestia", "quickshell/hyprquickpaper",
     "zed/themes", "nwg-displays/config", "dolphinrc", "starship.toml",
 ]
-NVIM = ["init.lua", "lazy-lock.json", "lua", "README.md", "BINDINGS.md", "prettierrc.json", ".prettierrc.json"]
+NVIM = ["init.lua", "lazy-lock.json", "lua", "colors", "README.md", "BINDINGS.md", "prettierrc.json", ".prettierrc.json"]
 THEMES = ["BetterDiscord", "Vencord", "Equicord", "legcord", "vesktop", "equibop"]
 EXCLUDED = {".git", "__pycache__", ".DS_Store", "node_modules", "machine.lua", "machine.env", "caelestia-theme.conf"}
 

@@ -111,3 +111,17 @@ The `markdown` and `markdown_inline` Treesitter parsers are installed through th
 parser list in `lua/plugins/others.lua`. On Neovim 0.12, `lua/config/autocmds.lua`
 uses Neovim's bundled Markdown injection query for compatible inline and fenced
 code parsing.
+
+---
+
+# Dynamic colorscheme
+
+`:colorscheme dynamic` (also listed in the `<leader>cs` picker) builds its
+highlight groups from the active Caelestia / Hyprland palette. It reads
+`~/.config/hypr/scheme/current.lua` first, falls back to Caelestia's
+`~/.local/state/caelestia/scheme.json`, and uses a built-in dark palette if
+neither exists. Dark/light mode follows the palette background.
+
+The scheme watches both files, so running Neovim windows update automatically
+when the wallpaper or theme changes. `onedark_dark` remains the startup
+default; switch with `:colorscheme dynamic` or `Space c s`.
