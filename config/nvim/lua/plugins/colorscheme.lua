@@ -147,4 +147,121 @@ return {
 			-- vim.cmd.colorscheme("moonfly")
 		end,
 	},
+
+	-- colorscheme : Melange
+	{
+		"savq/melange-nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("melange")
+		end,
+	},
+	-- colorscheme : GitHub
+	{
+		"projekt0n/github-nvim-theme",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("github_dark_dimmed") -- also github_dark, github_light
+		end,
+	},
+	-- colorscheme : Gruvbox Material
+	{
+		"sainnhe/gruvbox-material",
+		priority = 1000,
+		config = function()
+			vim.g.gruvbox_material_background = "medium"
+			vim.g.gruvbox_material_better_performance = 1
+			-- vim.cmd.colorscheme("gruvbox-material")
+		end,
+	},
+	-- colorscheme : Edge
+	{
+		"sainnhe/edge",
+		priority = 1000,
+		config = function()
+			vim.g.edge_style = "default" -- also aura, neon
+			vim.g.edge_better_performance = 1
+			-- vim.cmd.colorscheme("edge")
+		end,
+	},
+	-- colorscheme : Monokai Pro
+	{
+		"loctvl842/monokai-pro.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("monokai-pro")
+		end,
+	},
+	-- colorscheme : Poimandres
+	{
+		"olivercederborg/poimandres.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("poimandres")
+		end,
+	},
+	-- colorscheme : VSCode
+	{
+		"Mofiqul/vscode.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("vscode")
+		end,
+	},
+	-- colorscheme : One Monokai
+	{
+		"cpea2506/one_monokai.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("one_monokai")
+		end,
+	},
+	-- colorscheme : Bamboo
+	{
+		"ribru17/bamboo.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("bamboo")
+		end,
+	},
+	-- colorscheme : Tokyodark
+	{
+		"tiagovla/tokyodark.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("tokyodark")
+		end,
+	},
+	-- colorscheme : Doom One
+	{
+		"NTBBloodbath/doom-one.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("doom-one")
+		end,
+	},
+	-- colorscheme : OneNord
+	{
+		"rmehri01/onenord.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("onenord")
+		end,
+	},
+	-- colorscheme : Lackluster
+	{
+		"slugbyte/lackluster.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("lackluster")
+		end,
+	},
+	-- colorscheme : Vague
+	{
+		"vague2k/vague.nvim",
+		priority = 1000,
+		config = function()
+			-- vim.cmd.colorscheme("vague")
+		end,
+	},
 }
