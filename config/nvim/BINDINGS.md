@@ -54,7 +54,7 @@ Source: `lua/config/keymaps.lua`, `lua/plugins/formatter.lua`, and
 | `H` | N | Move to first nonblank character (`^`) |
 | `L` | N | Move to end of line (`$`) |
 | `x` | N | Delete a character into the black-hole register, preserving clipboard/register contents |
-| `p` | V, S | Replace selection without yanking the removed text (`"_dP`) |
+| `p` | V, S | Replace selection without yanking the removed text (native Visual `P`) |
 | `jk` | I | Leave insert mode |
 | `<A-j>` | N | Move current line down and reindent |
 | `<A-k>` | N | Move current line up and reindent |
@@ -70,7 +70,8 @@ Source: `lua/config/keymaps.lua`, `lua/plugins/formatter.lua`, and
 | `<leader>M` | N | Open Mason tool/server manager |
 | `<leader>?` | N | Show buffer-local bindings with Which-key |
 
-Formatting also runs automatically on save. Ordinary yank/paste operations use
+Formatting also runs automatically on save. Python selection formatting uses
+Black's `--line-ranges`; block selections format the touched lines. Ordinary yank/paste operations use
 the system clipboard because `clipboard=unnamedplus` is enabled.
 
 Markdown rendering is enabled automatically in Normal, Operator-pending, and
@@ -219,8 +220,8 @@ These are enabled plugin defaults from Comment.nvim and nvim-surround.
 | `gcc` | N | Toggle current line comment; accepts a count |
 | `gc{motion}` | N | Toggle line comments over a motion |
 | `gc` | V | Toggle line comments on selection |
-| `gbc` | N | Toggle block comment on current line |
-| `gb{motion}` | N | Toggle block comment over a motion |
+| `gbc` | N | Toggle block comment on current line (`#` in Python) |
+| `gb{motion}` | N | Toggle block comment over a motion (line comments in Python) |
 | `gb` | V | Toggle block comment on selection; in Python, toggle `#` on each selected line |
 | `gco` | N | Insert commented line below and enter Insert mode |
 | `gcO` | N | Insert commented line above and enter Insert mode |
@@ -499,7 +500,8 @@ The history panel shares entry navigation/opening, fold controls, scrolling,
 
 VimTeX defaults are buffer-local to TeX files. The actual local leader is `,`.
 Build/view operations use `latexmk` and Zathura as configured in
-`lua/plugins/others.lua`; those programs must be installed.
+`lua/plugins/others.lua`; those programs must be installed. On Arch, install
+`texlive-binextra`, `texlive-latex`, `zathura`, and `zathura-pdf-poppler`.
 
 ### Project commands
 

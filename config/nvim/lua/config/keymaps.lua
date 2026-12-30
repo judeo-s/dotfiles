@@ -37,7 +37,7 @@ keymap.set("n", "<leader>L", "<cmd>Lazy<CR>", { desc = "Open Lazy UI" })
 keymap.set("n", "<leader>M", "<cmd>Mason<CR>", { desc = "Open Mason UI" })
 
 -- Paste replace visual selection without copying it
-keymap.set("v", "p", '"_dP')
+keymap.set("v", "p", "P")
 
 -- Set jk to esc
 keymap.set("i", "jk", "<ESC>")

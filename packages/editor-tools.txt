@@ -1,5 +1,6 @@
 # Language servers and formatters available in the Arch repositories.
 stylua
+shfmt
 python-black
 prettier
 go-tools

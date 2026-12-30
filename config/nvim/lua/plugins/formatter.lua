@@ -5,6 +5,14 @@ return {
 		local keymap = vim.keymap
 
 		conform.setup({
+			formatters = {
+				black = {
+					range_args = function(_, ctx)
+						local lines = ("%d-%d"):format(ctx.range.start[1], ctx.range["end"][1])
+						return { "--stdin-filename", "$FILENAME", "--line-ranges", lines, "--quiet", "-" }
+					end,
+				},
+			},
 			formatters_by_ft = {
 				lua = { "stylua" },
 				python = { "black" },
@@ -17,7 +25,7 @@ return {
 				json = { "prettier" },
 				jsonc = { "prettier" },
 				go = { "goimports", "gofmt" },
-				sh = { "beautysh" },
+				sh = { "beautysh", "shfmt", stop_after_first = true },
 			},
 			format_on_save = {
 				lsp_format = "fallback",
@@ -28,7 +36,16 @@ return {
 		})
 
 		keymap.set({ "n", "v" }, "<leader>mp", function()
+			local mode = vim.fn.mode()
+			local range
+			-- Conform only infers ranges for characterwise and linewise Visual mode.
+			if mode ~= "n" and mode ~= "v" and mode ~= "V" then
+				local a, b = vim.fn.line("v"), vim.fn.line(".")
+				local last = math.max(a, b)
+				range = { start = { math.min(a, b), 0 }, ["end"] = { last, #vim.fn.getline(last) } }
+			end
 			conform.format({
+				range = range,
 				lsp_format = "fallback",
 				async = false,
 				timeout_ms = 1000,

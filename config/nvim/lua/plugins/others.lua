@@ -128,6 +128,7 @@ return {
 			require("config.treesitter_compat").setup()
 			require("nvim-treesitter.configs").setup({
 				ensure_installed = {
+					"python",
 					"lua",
 					"markdown",
 					"markdown_inline",
@@ -238,6 +239,7 @@ return {
 		"nvim-neo-tree/neo-tree.nvim",
 		version = "*",
 		dependencies = {
+			{ "s1n7ax/nvim-window-picker", version = "v2.*", opts = {} },
 			"nvim-lua/plenary.nvim",
 			"nvim-tree/nvim-web-devicons",
 			"MunifTanjim/nui.nvim",
