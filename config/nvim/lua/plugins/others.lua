@@ -149,7 +149,18 @@ return {
 
 	{
 		"numToStr/Comment.nvim",
-		opts = {},
+		opts = {
+			pre_hook = function(ctx)
+				-- Newer Neovim can return nil without throwing for missing parsers.
+				local ok, parser = pcall(vim.treesitter.get_parser, 0)
+				if not ok or not parser then
+					local cstr = require("Comment.ft").get(vim.bo.filetype, ctx.ctype)
+					if cstr or ctx.ctype == require("Comment.utils").ctype.linewise then
+						return cstr or vim.bo.commentstring
+					end
+				end
+			end,
+		},
 	},
 
 	-- rename?

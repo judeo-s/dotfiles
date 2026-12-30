@@ -221,7 +221,7 @@ These are enabled plugin defaults from Comment.nvim and nvim-surround.
 | `gc` | V | Toggle line comments on selection |
 | `gbc` | N | Toggle block comment on current line |
 | `gb{motion}` | N | Toggle block comment over a motion |
-| `gb` | V | Toggle block comment on selection |
+| `gb` | V | Toggle block comment on selection; in Python, toggle `#` on each selected line |
 | `gco` | N | Insert commented line below and enter Insert mode |
 | `gcO` | N | Insert commented line above and enter Insert mode |
 | `gcA` | N | Append comment at end of line and enter Insert mode |
