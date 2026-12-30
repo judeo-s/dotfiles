@@ -19,7 +19,10 @@ return {
 		},
 		config = function()
 			-- │ GLOBALS │
-			local lspconfig = require("lspconfig")
+			-- Newer nvim-lspconfig skips its legacy commands when :lsp exists.
+			if vim.fn.exists(":LspInfo") == 0 then
+				vim.api.nvim_create_user_command("LspInfo", "checkhealth vim.lsp", {})
+			end
 
 			-- │ LSP BORDER │
 			require("lspconfig.ui.windows").default_options.border = "single"
@@ -187,12 +190,32 @@ return {
 			local global_capabilities = vim.lsp.protocol.make_client_capabilities()
 			global_capabilities.textDocument.completion.completionItem.snippetSupport = true
 			global_capabilities.textDocument.completion.completionItem.resolveSupport = {
-				properties = {
-					"documentation",
-					"detail",
-					"additionalTextEdits",
-				},
+				properties = { "documentation", "detail", "additionalTextEdits" },
 			}
+			-- Mason auto-enables its own packages only. Also use the tools
+			-- installed by the dotfiles installer or on the user's PATH.
+			for name, executable in pairs({
+				lua_ls = "lua-language-server",
+				html = "vscode-html-language-server",
+				bashls = "bash-language-server",
+				gopls = "gopls",
+			}) do
+				if vim.fn.executable(executable) == 1 then
+					vim.lsp.config(name, { capabilities = global_capabilities })
+					vim.lsp.enable(name)
+				end
+			end
+			if vim.fn.executable("pylsp") == 1 then
+				vim.lsp.enable("pylsp")
+			elseif vim.fn.executable("pyright-langserver") == 1 then
+				vim.lsp.enable("pyright")
+			end
+			-- TypeScript 7 ships a native LSP instead of tsserver.js.
+			if vim.fn.executable("tsc") == 1 and vim.fn.executable("tsserver") == 0 then
+				vim.lsp.enable("tsc")
+			elseif vim.fn.executable("typescript-language-server") == 1 then
+				vim.lsp.enable("ts_ls")
+			end
 
 			--| C & C++ |
 			vim.lsp.config("clangd", {
@@ -232,13 +255,7 @@ return {
 			--| JAVA |
 			--| JAVA |
 
-			local root_markers = vim.fs.find({ ".gradlew", ".git", "mvnw", "pom.xml", "build.gradle" }, { upward = true })
-			local root_dir = root_markers[1] and vim.fs.dirname(root_markers[1]) or vim.fn.getcwd()
-			local project_name = vim.fn.fnamemodify(root_dir, ":p:h:t")
-			local workspace_dir = vim.fn.expand("~/.cache/jdtls/workspace/" .. project_name)
-
-			-- Ensure workspace directory exists
-			vim.fn.mkdir(workspace_dir, "p")
+			-- Let nvim-lspconfig resolve the workspace for each Java project.
 
 			-- Define capabilities with proper client command support
 			local java_capabilities = vim.tbl_deep_extend("force", {}, global_capabilities, {
@@ -330,19 +347,6 @@ return {
 						},
 					},
 				},
-				cmd = {
-					"jdtls",
-					"-data",
-					workspace_dir,
-					"-configuration",
-					vim.fn.expand("~/.cache/jdtls/config"),
-					"--add-modules=ALL-SYSTEM",
-					"--add-opens",
-					"java.base/java.util=ALL-UNNAMED",
-					"--add-opens",
-					"java.base/java.lang=ALL-UNNAMED",
-				},
-				root_dir = root_dir,
 				-- Add initialization options
 				init_options = {
 					bundles = {},
@@ -371,7 +375,9 @@ return {
 				},
 			})
 
-			vim.lsp.enable("jdtls")
+			if vim.fn.executable("jdtls") == 1 and vim.fn.executable("java") == 1 then
+				vim.lsp.enable("jdtls")
+			end
 
 			--| RUST |
 			-- rust doesn't even need an init
@@ -436,7 +442,8 @@ return {
 	},
 	{
 		"mason-org/mason-lspconfig.nvim",
-		opts = {},
+		-- rustaceanvim owns Rust; the compiler version selects the TS client.
+		opts = { automatic_enable = { exclude = { "rust_analyzer", "ts_ls", "tsc" } } },
 		dependencies = {
 			{ "mason-org/mason.nvim", opts = {} },
 			"neovim/nvim-lspconfig",

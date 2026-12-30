@@ -7,4 +7,5 @@ go-tools
 gopls
 bash-language-server
 typescript-language-server
+typescript
 pyright

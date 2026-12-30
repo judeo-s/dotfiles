@@ -231,6 +231,12 @@ After logging in:
   `--monitor-scale`.
 - **Neovim:** run `nvim`; plugins were restored from the lockfile. If plugin
   installation failed, open Neovim and run `:Lazy restore`.
+  Run `:LspInfo` to check language servers. Rust uses rustaceanvim with
+  `rust-analyzer` (available via `:MasonInstall rust-analyzer`). TypeScript 7
+  uses its native language server; older installations use `ts_ls`.
+  To test the deployed configuration from the repository root, run
+  `nvim --headless -i NONE '+luafile tests/plugins.lua' +qa!` and
+  `nvim --headless -i NONE '+luafile tests/keymaps.lua' +qa!`.
 
 ## Partial and config-only installs
 
