@@ -125,5 +125,6 @@ colour. It reads
 neither exists. Dark/light mode follows the palette background.
 
 The scheme watches both files, so running Neovim windows update automatically
-when the wallpaper or theme changes. `onedark_dark` remains the startup
-default; switch with `:colorscheme dynamic` or `Space c s`.
+when the wallpaper or theme changes. `dynamic` is the startup default;
+any other scheme (e.g. `onedark_dark`) can still be chosen with
+`:colorscheme <name>` or `Space c s`.

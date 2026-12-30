@@ -35,3 +35,6 @@ require("lazy").setup({
 	-- automatically check for plugin updates
 	checker = { enabled = true },
 })
+
+-- Startup colorscheme: follows the active Hyprland/Caelestia palette.
+vim.cmd.colorscheme("dynamic")
