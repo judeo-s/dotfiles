@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Run Caelestia with the dotfiles' monochrome/vibrant wallpaper variant policy.
+
+Caelestia's built-in smart chooser picks neutral/content/tonalspot. Overriding
+that after the fact from wallpaper.postHook requires a second `caelestia scheme
+set`, which applies the palette twice; apps following the palette can briefly
+show the intermediate theme. Patch the chooser before Caelestia applies the
+wallpaper so the variant is right on the first (and only) apply.
+"""
+import json
+import sys
+
+
+def variant_for_image(img):
+    image = img.convert("RGB")
+    image.thumbnail((64, 64))
+    flattened = getattr(image, "get_flattened_data", None)
+    pixels = list(flattened() if flattened else image.getdata())
+    if not pixels:
+        return "vibrant"
+    rg = [abs(r - g) for r, g, b in pixels]
+    yb = [abs(0.5 * (r + g) - b) for r, g, b in pixels]
+    mean = lambda v: sum(v) / len(v)
+    std = lambda v, m: (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5
+    mrg, myb = mean(rg), mean(yb)
+    colourfulness = (std(rg, mrg) ** 2 + std(yb, myb) ** 2) ** 0.5 + 0.3 * (mrg ** 2 + myb ** 2) ** 0.5
+    return "monochrome" if colourfulness < 10 else "vibrant"
+
+
+def main():
+    try:
+        from PIL import Image
+
+        from caelestia.utils import wallpaper
+
+        original_smart_opts = wallpaper.get_smart_opts
+
+        def smart_opts(wall, cache):
+            opts = original_smart_opts(wall, cache)
+            try:
+                with Image.open(wallpaper.get_thumb(wall, cache)) as img:
+                    opts["variant"] = variant_for_image(img)
+                cache.mkdir(parents=True, exist_ok=True)
+                (cache / "smart.json").write_text(json.dumps(opts))
+            except Exception:
+                pass
+            return opts
+
+        wallpaper.get_variant = variant_for_image
+        wallpaper.get_smart_opts = smart_opts
+    except Exception:
+        pass
+
+    from caelestia import main as caelestia_main
+
+    return caelestia_main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

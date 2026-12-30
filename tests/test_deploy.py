@@ -121,6 +121,13 @@ class DeployTests(unittest.TestCase):
             self.assertIn("vibrant", text)
             cli = (home / ".config/caelestia/cli.json").read_text()
             self.assertIn("caelestia-wallpaper-variant", cli)
+            wrapper = home / ".local/bin/caelestia"
+            self.assertTrue(wrapper.is_file())
+            self.assertTrue(os.access(wrapper, os.X_OK))
+            wrapper_text = wrapper.read_text()
+            self.assertIn("wallpaper.get_variant", wrapper_text)
+            self.assertIn("monochrome", wrapper_text)
+            self.assertIn("vibrant", wrapper_text)
 
     def test_opencode_system_theme_refreshes_live(self):
         with tempfile.TemporaryDirectory() as directory:

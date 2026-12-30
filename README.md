@@ -195,11 +195,14 @@ After logging in:
   `Super + Ctrl + W` opens the picker's layout settings. Starship follows
   the saved Caelestia palette automatically. The optional standalone picker
   is also available as `python ~/.config/caelestia/wallpaper-picker.py`.
-  The `wallpaper.postHook` in `~/.config/caelestia/cli.json` runs
-  `caelestia-wallpaper-variant`, which measures the new wallpaper's
-  colourfulness and switches the dynamic scheme variant to `monochrome` for
-  black-and-white wallpapers (giving white/black/grey themes) and back to
-  `vibrant` for colourful ones. The `theme.postHook` also runs
+  The `~/.local/bin/caelestia` wrapper applies the same colourfulness policy when
+  Caelestia chooses a smart wallpaper variant, so the right variant is used on
+  the first palette apply and apps do not flash an intermediate theme. The
+  `wallpaper.postHook` in `~/.config/caelestia/cli.json` runs
+  `caelestia-wallpaper-variant` as a fallback, which measures the new
+  wallpaper's colourfulness and switches the dynamic scheme variant to
+  `monochrome` for black-and-white wallpapers (giving white/black/grey themes)
+  and back to `vibrant` for colourful ones. The `theme.postHook` also runs
   `opencode-dynamic-theme`, which signals running interactive OpenCode TUIs
   to re-read the terminal palette that Caelestia just updated. OpenCode uses
   its built-in `system` theme (`~/.config/opencode/cli.json`), which derives
