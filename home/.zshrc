@@ -38,6 +38,15 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 # Starship
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
+# Caelestia's theme.postHook sends SIGWINCH after regenerating the Starship
+# palette. Redraw the prompt in place so a theme change is visible immediately,
+# without waiting for Enter, while preserving anything already typed.
+TRAPWINCH() {
+    if zle; then
+        zle reset-prompt
+    fi
+}
+
 # Caelestia recolors open terminals when the scheme changes. Replay the last
 # saved palette in new Foot and Kitty windows so they start with the same colours.
 caelestia_palette="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/sequences.txt"

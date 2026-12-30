@@ -193,8 +193,10 @@ After logging in:
   Caelestia Nexus. `Super + Shift + W` opens the HyprQuickPaper wallpaper
   picker (using Caelestia's `caelestia wallpaper` command), and
   `Super + Ctrl + W` opens the picker's layout settings. Starship follows
-  the saved Caelestia palette automatically. The optional standalone picker
-  is also available as `python ~/.config/caelestia/wallpaper-picker.py`.
+  the saved Caelestia palette automatically, and idle Zsh prompts redraw in
+  place when the theme changes instead of waiting for Enter. The optional
+  standalone picker is also available as
+  `python ~/.config/caelestia/wallpaper-picker.py`.
   The `~/.local/bin/caelestia` wrapper applies the same colourfulness policy when
   Caelestia chooses a smart wallpaper variant, so the right variant is used on
   the first palette apply and apps do not flash an intermediate theme. The
@@ -204,10 +206,11 @@ After logging in:
   `monochrome` for black-and-white wallpapers (giving white/black/grey themes)
   and back to `vibrant` for colourful ones. The `theme.postHook` also runs
   `opencode-dynamic-theme`, which signals running interactive OpenCode TUIs
-  to re-read the terminal palette that Caelestia just updated. OpenCode uses
-  its built-in `system` theme (`~/.config/opencode/cli.json`), which derives
-  from that palette, so OpenCode follows desktop theme changes live like
-  Neovim.
+  to re-read the terminal palette that Caelestia just updated, and sends
+  `SIGWINCH` to Zsh processes so `TRAPWINCH` redraws idle prompts with the
+  regenerated Starship palette. OpenCode uses its built-in `system` theme
+  (`~/.config/opencode/cli.json`), which derives from that palette, so
+  OpenCode follows desktop theme changes live like Neovim.
 - **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing
   Hyprland keybinds. Launch it again (or press `Esc`) to close it, and use
   `--print` or `--search` when running `hyprkcs` from a terminal. Upstream

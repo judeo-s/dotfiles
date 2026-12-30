@@ -138,7 +138,12 @@ class DeployTests(unittest.TestCase):
             self.assertTrue(os.access(script, os.X_OK))
             cli = json.loads((home / ".config/opencode/cli.json").read_text())
             self.assertEqual(cli["theme"], {"name": "system", "mode": "system"})
-            self.assertIn("opencode-dynamic-theme", (home / ".config/caelestia/cli.json").read_text())
+            hooks = (home / ".config/caelestia/cli.json").read_text()
+            self.assertIn("opencode-dynamic-theme", hooks)
+            self.assertIn("pkill -WINCH -x zsh", hooks)
+            zshrc = (home / ".zshrc").read_text()
+            self.assertIn("TRAPWINCH()", zshrc)
+            self.assertIn("zle reset-prompt", zshrc)
 
             proc = home / "proc"
             def process(pid, comm, argv, stdin):
