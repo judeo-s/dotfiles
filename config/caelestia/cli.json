@@ -1,6 +1,6 @@
 {
   "theme": {
-    "postHook": "hyprctl reload config-only; opencode-dynamic-theme; pkill -WINCH -x zsh || true"
+    "postHook": "hyprctl reload config-only; [ \"$CAELESTIA_OC_REFRESHED\" = 1 ] || opencode-dynamic-theme; pkill -WINCH -x zsh || true"
   },
   "wallpaper": {
     "postHook": "caelestia-wallpaper-variant"

@@ -208,9 +208,10 @@ After logging in:
   `caelestia-wallpaper-variant` as a fallback, which measures the new
   wallpaper's colourfulness and switches the dynamic scheme variant to
   `monochrome` for black-and-white wallpapers (giving white/black/grey themes)
-  and back to `vibrant` for colourful ones. The `theme.postHook` also runs
-  `opencode-dynamic-theme`, which signals running interactive OpenCode TUIs
-  to re-read the terminal palette that Caelestia just updated, and sends
+  and back to `vibrant` for colourful ones. Immediately after updating the
+  terminal palette, the wrapper runs `opencode-dynamic-theme` to signal
+  interactive OpenCode TUIs to re-read it. The `theme.postHook` handles
+  this refresh if the wrapper skipped it and sends
   `SIGWINCH` to Zsh processes so `TRAPWINCH` redraws idle prompts with the
   regenerated Starship palette. OpenCode uses its built-in `system` theme
   (`~/.config/opencode/cli.json`), which derives from that palette, so

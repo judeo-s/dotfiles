@@ -3,7 +3,7 @@
 
 OpenCode's built-in `system` theme derives from the terminal's ANSI palette.
 Caelestia sends the new palette as OSC sequences when the wallpaper/theme
-changes and runs this from `theme.postHook`; OpenCode then re-probes the
+changes and runs this immediately afterwards; OpenCode then re-probes the
 palette when its TUI receives SIGUSR2.
 """
 import os
@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-DELAY = float(os.environ.get("OPENCODE_THEME_REFRESH_DELAY", "0.15"))
+DELAY = float(os.environ.get("OPENCODE_THEME_REFRESH_DELAY", "0"))
 PROC = Path(os.environ.get("OPENCODE_THEME_PROC", "/proc"))
 DRY_RUN = "--dry-run" in sys.argv[1:]
 

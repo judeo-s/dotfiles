@@ -15,6 +15,7 @@ still loading.
 """
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -103,7 +104,21 @@ def main():
     try:
         from PIL import Image
 
-        from caelestia.utils import paths, scheme, wallpaper
+        from caelestia.utils import paths, scheme, theme, wallpaper
+
+        # Refresh while the terminal palette is fresh, before slow templates.
+        original_apply_terms = theme.apply_terms
+
+        def apply_terms(sequences):
+            original_apply_terms(sequences)
+            try:
+                result = subprocess.run([Path(__file__).with_name("opencode-dynamic-theme")])
+            except OSError:
+                return
+            if result.returncode == 0:
+                os.environ["CAELESTIA_OC_REFRESHED"] = "1"
+
+        theme.apply_terms = apply_terms
 
         original_smart_opts = wallpaper.get_smart_opts
 
