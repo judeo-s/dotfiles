@@ -39,7 +39,7 @@ def main():
             json.loads(text)
         elif path.suffix == ".toml":
             tomllib.loads(text)
-        elif path.suffix == ".py":
+        elif path.suffix == ".py" or text.splitlines()[:1] == ["#!/usr/bin/env python3"]:
             compile(text, str(path), "exec")
         elif path.suffix == ".lua":
             if shutil.which("lua"):

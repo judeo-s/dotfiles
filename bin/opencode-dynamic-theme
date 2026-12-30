@@ -1,348 +1,72 @@
-#!/usr/bin/env bash
-# Generate the OpenCode "dynamic" theme from Caelestia's current colour scheme.
-#
-# Runs from the Caelestia theme postHook (~/.config/caelestia/cli.json), and
-# can be run by hand after changing a scheme. Writes the complete OpenCode V2
-# theme to ~/.config/opencode/themes/dynamic.json.
-set -u
+#!/usr/bin/env python3
+"""Make running OpenCode TUIs re-read the terminal palette.
 
-command -v python3 >/dev/null 2>&1 || exit 0
-
-python3 - <<'PY'
-import colorsys
-import json
+OpenCode's built-in `system` theme derives from the terminal's ANSI palette.
+Caelestia sends the new palette as OSC sequences when the wallpaper/theme
+changes and runs this from `theme.postHook`; OpenCode then re-probes the
+palette when its TUI receives SIGUSR2.
+"""
 import os
+import signal
+import sys
+import time
 from pathlib import Path
-import tempfile
 
-CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+DELAY = float(os.environ.get("OPENCODE_THEME_REFRESH_DELAY", "0.15"))
+PROC = Path(os.environ.get("OPENCODE_THEME_PROC", "/proc"))
+DRY_RUN = "--dry-run" in sys.argv[1:]
 
-scheme_path = STATE_DIR / "caelestia/scheme.json"
-out_path = CONFIG_DIR / "opencode/themes/dynamic.json"
-
-try:
-    scheme = json.loads(scheme_path.read_text())
-except (OSError, ValueError):
-    # Nothing to generate before Caelestia has applied a scheme.
-    raise SystemExit(0)
-
-p = scheme.get("colours") or {}
-if not isinstance(p, dict) or not p.get("background") or not p.get("onSurface"):
-    raise SystemExit(0)
-
-FALLBACK = {
-    "background": "1e1e2e", "onBackground": "cdd6f4", "surface": "1e1e2e",
-    "surfaceDim": "181825", "surfaceBright": "585b70", "surfaceContainerLowest": "11111b",
-    "surfaceContainerLow": "181825", "surfaceContainer": "313244", "surfaceContainerHigh": "45475a",
-    "surfaceContainerHighest": "585b70", "onSurface": "cdd6f4", "surfaceVariant": "45475a",
-    "onSurfaceVariant": "bac2de", "outline": "6c7086", "outlineVariant": "45475a",
-    "primary": "cba6f7", "onPrimary": "1e1e2e", "primaryContainer": "cba6f7",
-    "onPrimaryContainer": "1e1e2e", "secondary": "89b4fa", "onSecondary": "1e1e2e",
-    "secondaryContainer": "313244", "onSecondaryContainer": "cdd6f4", "tertiary": "94e2d5",
-    "error": "f38ba8", "onError": "1e1e2e", "errorContainer": "313244", "onErrorContainer": "f38ba8",
-    "rosewater": "f5e0dc", "flamingo": "f2cdcd", "pink": "f5c2e7", "mauve": "cba6f7",
-    "red": "f38ba8", "maroon": "eba0ac", "peach": "fab387", "yellow": "f9e2af",
-    "green": "a6e3a1", "teal": "94e2d5", "sky": "89dceb", "sapphire": "74c7ec", "blue": "89b4fa",
-    "lavender": "b4befe", "text": "cdd6f4", "subtext1": "bac2de", "subtext0": "a6adc8",
-    "overlay2": "9399b2", "overlay1": "7f849c", "overlay0": "6c7086",
-    "surface2": "585b70", "surface1": "45475a", "surface0": "313244",
-    "base": "1e1e2e", "mantle": "181825", "crust": "11111b",
+# Subcommands that are not an interactive TUI (even if started from a terminal).
+NON_TUI = {
+    "acp", "api", "auth", "debug", "machine", "mcp", "models", "pair",
+    "plugin", "reload", "run", "serve", "service", "session", "stats",
+    "uninstall", "update", "upgrade",
 }
 
 
-def valid_hex(value):
-    if not isinstance(value, str):
-        return None
-    value = value.lstrip("#").lower()
-    if len(value) == 6 and all(c in "0123456789abcdef" for c in value):
-        return value
-    return None
+def tui_pids():
+    try:
+        entries = list(PROC.iterdir())
+    except OSError:
+        return
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        try:
+            comm = (entry / "comm").read_text().strip()
+            cmdline = (entry / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        argv = [part.decode(errors="replace") for part in cmdline if part]
+        if not argv or comm not in ("opencode", "opencode2"):
+            continue
+        if Path(argv[0]).name not in ("opencode", "opencode2"):
+            continue
+        try:
+            stdin = os.readlink(entry / "fd/0")
+        except OSError:
+            continue
+        if not (stdin.startswith("/dev/pts/") or stdin.startswith("/dev/tty")):
+            continue
+        if any(arg in NON_TUI for arg in argv[1:]):
+            continue
+        yield int(entry.name)
 
 
-palette = dict(FALLBACK)
-for key, value in p.items():
-    hex_value = valid_hex(value)
-    if hex_value:
-        palette[key] = hex_value
-
-mode = scheme.get("mode") if scheme.get("mode") in ("dark", "light") else None
-bg = palette["background"]
-
-
-def hex_to_rgb(value):
-    value = value.lstrip("#")
-    return tuple(int(value[i:i + 2], 16) / 255 for i in (0, 2, 4))
-
-
-def rgb_to_hsl(r, g, b):
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    return h * 360, s, l
+def main():
+    # Let the terminal consume Caelestia's OSC palette updates before OpenCode
+    # queries it back.
+    if DELAY > 0:
+        time.sleep(DELAY)
+    for pid in tui_pids():
+        if DRY_RUN:
+            print(pid)
+            continue
+        try:
+            os.kill(pid, signal.SIGUSR2)
+        except (ProcessLookupError, PermissionError):
+            pass
 
 
-def hsl_to_hex(h, s, l):
-    r, g, b = colorsys.hls_to_rgb((h % 360) / 360, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))
-    return "#{:02x}{:02x}{:02x}".format(round(r * 255), round(g * 255), round(b * 255))
-
-
-def mix(a, b, t):
-    a = a.lstrip("#")
-    b = b.lstrip("#")
-    ar, ag, ab = (int(a[i:i + 2], 16) for i in (0, 2, 4))
-    br, bg_, bb = (int(b[i:i + 2], 16) for i in (0, 2, 4))
-    return "#{:02x}{:02x}{:02x}".format(
-        round(ar * (1 - t) + br * t),
-        round(ag * (1 - t) + bg_ * t),
-        round(ab * (1 - t) + bb * t),
-    )
-
-
-def luminance(value):
-    def linear(v):
-        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
-    r, g, b = hex_to_rgb(value)
-    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-
-
-def contrast(a, b):
-    l1, l2 = sorted((luminance(a), luminance(b)), reverse=True)
-    return (l1 + 0.05) / (l2 + 0.05)
-
-
-def base_hue():
-    for key in ("primary", "secondary", "tertiary"):
-        hex_value = palette.get(key)
-        if hex_value:
-            h, s, l = rgb_to_hsl(*hex_to_rgb(hex_value))
-            if s >= 0.18 and 0.12 < l < 0.92:
-                return h
-    return 267.0
-
-
-if not mode:
-    mode = "light" if luminance(bg) > 0.5 else "dark"
-dark = mode == "dark"
-
-H = base_hue()
-
-
-def color_at(hue, sat, light, min_contrast=4.8):
-    l = light
-    col = hsl_to_hex(hue, sat, l)
-    step = 0.025 if dark else -0.025
-    for _ in range(28):
-        if contrast(col, bg) >= min_contrast:
-            break
-        l = max(0.18, min(0.9, l + step))
-        col = hsl_to_hex(hue, sat, l)
-    return col
-
-
-def accent(offset):
-    return color_at(H + offset, 0.86, 0.67 if dark else 0.37)
-
-
-def semantic(hue):
-    return color_at(hue, 0.88, 0.66 if dark else 0.38)
-
-
-def hx(name):
-    return "#" + palette[name]
-
-
-accents = {
-    "red": accent(0), "maroon": accent(350), "peach": accent(36), "yellow": accent(72),
-    "green": accent(144), "teal": accent(166), "sky": accent(180), "sapphire": accent(198),
-    "blue": accent(216), "lavender": accent(250), "mauve": accent(288), "pink": accent(324),
-    "flamingo": accent(336), "rosewater": accent(348),
-}
-sem = {
-    "red": semantic(0), "orange": semantic(35), "yellow": semantic(50), "green": semantic(135),
-    "cyan": semantic(185), "blue": semantic(215), "magenta": semantic(300),
-}
-comment = color_at(H + 288, 0.20, 0.62 if dark else 0.42, 4.0)
-visual = mix(bg, palette["primary"], 0.32 if dark else 0.26)
-
-# OpenCode theme hue steps run light->dark for `dark` and dark->light for
-# `light`; these scales are here to satisfy the hue contract and to colour
-# categorical items. Semantic tokens below use explicit theme hex colours so
-# the active palette is used regardless of OpenCode's detected mode.
-def make_scale(hue, neutral=False, section_dark=True):
-    if section_dark:
-        lights = [0.92, 0.84, 0.74, 0.66, 0.54, 0.42, 0.32, 0.23, 0.15]
-    else:
-        lights = [0.20, 0.30, 0.38, 0.46, 0.57, 0.68, 0.78, 0.87, 0.94]
-    steps = ("100", "200", "300", "400", "500", "600", "700", "800", "900")
-    scale = {}
-    for step, light in zip(steps, lights):
-        if neutral:
-            sat = 0.06 if neutral else 0.78
-        else:
-            sat = 0.78 if 0.2 <= light <= 0.86 else 0.45
-        scale[step] = hsl_to_hex(hue, sat, light)
-    return scale
-
-
-def hue_palette(section_dark):
-    hue_defs = {
-        "red": H + 0,
-        "orange": H + 36,
-        "yellow": H + 72,
-        "green": H + 144,
-        "cyan": H + 180,
-        "blue": H + 216,
-        "purple": H + 288,
-    }
-    hues = {"gray": make_scale(H, neutral=True, section_dark=section_dark)}
-    for name, hue in hue_defs.items():
-        hues[name] = make_scale(hue, section_dark=section_dark)
-    hues["accent"] = "$hue.purple"
-    hues["interactive"] = "$hue.blue"
-    hues["neutral"] = "$hue.gray"
-    return {"hue": hues}
-
-
-base = {
-    "categorical": ["blue", "purple", "green", "orange", "red"],
-    "text": {
-        "base": hx("onSurface"),
-        "muted": hx("onSurfaceVariant"),
-        "action": {
-            "primary": {
-                "base": hx("onSurface"),
-                "$disabled": hx("onSurfaceVariant"),
-                "$focused": hx("onSurface"),
-                "$selected": accents["mauve"],
-            },
-            "secondary": {
-                "base": hx("onSurfaceVariant"),
-                "$hovered": hx("onSurface"),
-                "$focused": accents["sky"],
-            },
-            "destructive": {
-                "base": sem["red"],
-                "$disabled": hx("onSurfaceVariant"),
-            },
-        },
-        "formfield": {
-            "base": hx("onSurface"),
-            "$hovered": accents["blue"],
-            "$focused": accents["blue"],
-            "$pressed": accents["blue"],
-            "$disabled": hx("outline"),
-            "$selected": accents["blue"],
-        },
-        "feedback": {
-            "error": {"base": sem["red"]},
-            "warning": {"base": sem["yellow"]},
-            "success": {"base": sem["green"]},
-            "info": {"base": sem["blue"]},
-        },
-    },
-    "background": {
-        "base": hx("background"),
-        "selection": visual,
-        "raised": {
-            "base": hx("surfaceContainerLow"),
-            "high": hx("surfaceContainer"),
-            "max": hx("surfaceContainerHigh"),
-        },
-        "action": {
-            "primary": {
-                "base": "transparent",
-                "$hovered": hx("surfaceContainerLow"),
-                "$focused": visual,
-                "$selected": "transparent",
-            },
-            "secondary": {
-                "base": "transparent",
-                "$hovered": hx("surfaceContainerLow"),
-            },
-            "destructive": {"base": sem["red"]},
-        },
-        "formfield": {"base": hx("background")},
-        "feedback": {
-            key: {"base": hx("background")} for key in ("error", "warning", "success", "info")
-        },
-    },
-    "border": {"base": hx("outlineVariant")},
-    "scrollbar": {"base": hx("outline")},
-    "diff": {
-        "text": {
-            "added": sem["green"],
-            "removed": sem["red"],
-            "context": hx("onSurfaceVariant"),
-            "hunkHeader": accents["mauve"],
-        },
-        "background": {
-            "added": mix(bg, sem["green"], 0.20),
-            "removed": mix(bg, sem["red"], 0.20),
-            "context": hx("surfaceContainerLow"),
-        },
-        "highlight": {
-            "added": mix(bg, sem["green"], 0.42),
-            "removed": mix(bg, sem["red"], 0.42),
-        },
-        "lineNumber": {
-            "text": hx("outline"),
-            "background": {
-                "added": mix(bg, sem["green"], 0.12),
-                "removed": mix(bg, sem["red"], 0.12),
-            },
-        },
-    },
-    "syntax": {
-        "comment": comment,
-        "keyword": accents["mauve"],
-        "function": accents["blue"],
-        "variable": hx("onSurface"),
-        "string": accents["green"],
-        "number": accents["peach"],
-        "type": accents["yellow"],
-        "operator": accents["sky"],
-        "punctuation": hx("onSurfaceVariant"),
-    },
-    "markdown": {
-        "text": hx("onSurface"),
-        "heading": accents["mauve"],
-        "link": accents["blue"],
-        "linkText": accents["sky"],
-        "code": accents["green"],
-        "blockQuote": accents["yellow"],
-        "emphasis": accents["lavender"],
-        "strong": accents["peach"],
-        "horizontalRule": hx("outline"),
-        "listItem": accents["mauve"],
-        "listEnumeration": accents["sky"],
-        "image": accents["blue"],
-        "imageText": accents["sky"],
-        "codeBlock": accents["green"],
-    },
-    "@dialog": {
-        "background": {
-            "base": "$background.raised.base",
-            "raised": {"high": "$background.raised.max"},
-            "action": {
-                "primary": {"$hovered": "$background.raised.max"},
-                "secondary": {"$hovered": "$background.raised.max"},
-            },
-        },
-        "@footer": {"text": {"muted": hx("onSurfaceVariant")}},
-    },
-}
-
-theme = {
-    "$schema": "https://opencode.ai/theme.json",
-    "base": base,
-    "light": hue_palette(section_dark=False),
-    "dark": hue_palette(section_dark=True),
-}
-
-out_path.parent.mkdir(parents=True, exist_ok=True)
-with tempfile.NamedTemporaryFile("w", dir=out_path.parent, prefix=".dynamic.", suffix=".json", delete=False) as handle:
-    json.dump(theme, handle, indent=2)
-    handle.write("\n")
-    temp_path = Path(handle.name)
-os.replace(temp_path, out_path)
-os.chmod(out_path, 0o644)
-PY
+if __name__ == "__main__":
+    main()

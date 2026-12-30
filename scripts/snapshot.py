@@ -44,8 +44,7 @@ def main():
         copy(home / ".config" / name, ROOT / "config" / name)
     for name in NVIM:
         copy(home / ".config/nvim" / name, ROOT / "config/nvim" / name)
-    for name in ("cli.json", "themes"):
-        copy(home / ".config/opencode" / name, ROOT / "config/opencode" / name)
+    copy(home / ".config/opencode/cli.json", ROOT / "config/opencode/cli.json")
     if not (home / ".config/nvim/.prettierrc.json").exists():
         copy(home / ".config/nvim/prettierrc.json", ROOT / "config/nvim/.prettierrc.json")
     for name in dict.fromkeys(THEMES):

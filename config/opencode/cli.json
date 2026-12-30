@@ -10,7 +10,7 @@
   },
   "animations": true,
   "theme": {
-    "name": "dynamic",
+    "name": "system",
     "mode": "system"
   }
 }

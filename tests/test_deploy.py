@@ -122,7 +122,7 @@ class DeployTests(unittest.TestCase):
             cli = (home / ".config/caelestia/cli.json").read_text()
             self.assertIn("caelestia-wallpaper-variant", cli)
 
-    def test_opencode_dynamic_theme_follows_scheme(self):
+    def test_opencode_system_theme_refreshes_live(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             self.deploy(home, "--only", "all")
@@ -130,36 +130,29 @@ class DeployTests(unittest.TestCase):
             self.assertTrue(script.is_file())
             self.assertTrue(os.access(script, os.X_OK))
             cli = json.loads((home / ".config/opencode/cli.json").read_text())
-            self.assertEqual(cli["theme"]["name"], "dynamic")
+            self.assertEqual(cli["theme"], {"name": "system", "mode": "system"})
             self.assertIn("opencode-dynamic-theme", (home / ".config/caelestia/cli.json").read_text())
-            scheme_path = home / ".local/state/caelestia/scheme.json"
-            scheme = json.loads(scheme_path.read_text())
-            scheme["mode"] = "light"
-            scheme["colours"].update({
-                "background": "f5f6ff",
-                "onSurface": "1a2e50",
-                "onSurfaceVariant": "46506d",
-                "outline": "767b90",
-                "outlineVariant": "c5c8dd",
-                "primary": "005e9f",
-                "surfaceContainerLow": "eceef9",
-                "surfaceContainer": "e5e8f4",
-                "surfaceContainerHigh": "dee1ee",
-            })
-            scheme_path.write_text(json.dumps(scheme))
+
+            proc = home / "proc"
+            def process(pid, comm, argv, stdin):
+                entry = proc / str(pid)
+                (entry / "fd").mkdir(parents=True)
+                (entry / "comm").write_text(comm + "\n")
+                (entry / "cmdline").write_bytes(b"\0".join(arg.encode() for arg in argv) + b"\0")
+                os.symlink(stdin, entry / "fd/0")
+            process(101, "opencode", ["opencode", "-s", "ses_test"], "/dev/pts/0")
+            process(102, "opencode", ["opencode", "serve", "--service"], "/dev/pts/1")
+            process(103, "opencode", ["opencode", "serve", "--service"], "/dev/null")
+            process(104, "opencode-pty", ["opencode-pty", "daemon"], "/dev/pts/2")
             env = dict(
                 os.environ,
-                HOME=str(home),
-                XDG_CONFIG_HOME=str(home / ".config"),
-                XDG_STATE_HOME=str(home / ".local/state"),
+                OPENCODE_THEME_PROC=str(proc),
+                OPENCODE_THEME_REFRESH_DELAY="0",
             )
-            subprocess.run([str(script)], check=True, env=env)
-            theme = json.loads((home / ".config/opencode/themes/dynamic.json").read_text())
-            self.assertEqual(theme["base"]["background"]["base"], "#f5f6ff")
-            syntax = theme["base"]["syntax"]
-            self.assertEqual(len(set(syntax.values())), len(syntax))
-            self.assertIn("hue", theme["light"])
-            self.assertIn("hue", theme["dark"])
+            result = subprocess.run(
+                [str(script), "--dry-run"], text=True, capture_output=True, check=True, env=env,
+            )
+            self.assertEqual(result.stdout.split(), ["101"])
 
     def test_virgl_graphics_are_scoped(self):
         with tempfile.TemporaryDirectory() as directory:

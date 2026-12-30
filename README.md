@@ -200,9 +200,11 @@ After logging in:
   colourfulness and switches the dynamic scheme variant to `monochrome` for
   black-and-white wallpapers (giving white/black/grey themes) and back to
   `vibrant` for colourful ones. The `theme.postHook` also runs
-  `opencode-dynamic-theme`, which rebuilds OpenCode's `dynamic` theme
-  (`~/.config/opencode/themes/dynamic.json`) from the active Caelestia
-  palette so OpenCode, like Neovim, follows desktop theme changes.
+  `opencode-dynamic-theme`, which signals running interactive OpenCode TUIs
+  to re-read the terminal palette that Caelestia just updated. OpenCode uses
+  its built-in `system` theme (`~/.config/opencode/cli.json`), which derives
+  from that palette, so OpenCode follows desktop theme changes live like
+  Neovim.
 - **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing
   Hyprland keybinds. Launch it again (or press `Esc`) to close it, and use
   `--print` or `--search` when running `hyprkcs` from a terminal. Upstream
