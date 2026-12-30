@@ -117,7 +117,9 @@ code parsing.
 # Dynamic colorscheme
 
 `:colorscheme dynamic` (also listed in the `<leader>cs` picker) builds its
-highlight groups from the active Caelestia / Hyprland palette. It reads
+highlight groups from the active Caelestia / Hyprland palette, with vivid
+high-contrast syntax accents whose hue wheel is anchored to the theme's primary
+colour. It reads
 `~/.config/hypr/scheme/current.lua` first, falls back to Caelestia's
 `~/.local/state/caelestia/scheme.json`, and uses a built-in dark palette if
 neither exists. Dark/light mode follows the palette background.
