@@ -146,6 +146,7 @@ Item {
                 if (root.current !== frame || status !== Image.Ready || started)
                     return;
                 started = true;
+                Wallpapers.markRevealStarted(path);
                 if (transitionStyle < 0)
                     startupFade.start();
                 else {

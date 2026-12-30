@@ -13,6 +13,7 @@ Searcher {
 
     readonly property string currentNamePath: `${Paths.state}/wallpaper/path.txt`
     readonly property string transitionStylePath: `${Paths.state}/wallpaper-transition.txt`
+    readonly property string revealStartPath: `${Paths.state}/wallpaper-reveal.txt`
     property int nextTransitionStyle: 0
 
     function advanceTransitionStyle(): int {
@@ -20,6 +21,10 @@ Searcher {
         nextTransitionStyle = (style + 1) % 64;
         transitionStyleStorage.setText(String(nextTransitionStyle));
         return style;
+    }
+
+    function markRevealStarted(path: string): void {
+        revealStartStorage.setText(`${path}\n${Date.now()}`);
     }
 
     FileView {
@@ -36,6 +41,18 @@ Searcher {
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound)
                 Qt.callLater(() => setText("0"));
+        }
+    }
+
+    FileView {
+        id: revealStartStorage
+
+        printErrors: false
+        preload: true
+        path: root.revealStartPath
+        onLoadFailed: err => {
+            if (err === FileViewError.FileNotFound)
+                Qt.callLater(() => revealStartStorage.setText(""));
         }
     }
     readonly property list<string> smartArg: GlobalConfig.services.smartScheme ? [] : ["--no-smart"]

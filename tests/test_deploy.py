@@ -128,6 +128,13 @@ class DeployTests(unittest.TestCase):
             self.assertIn("wallpaper.get_variant", wrapper_text)
             self.assertIn("monochrome", wrapper_text)
             self.assertIn("vibrant", wrapper_text)
+            self.assertIn("wallpaper-reveal.txt", wrapper_text)
+            self.assertIn("wallpaper_cmd.set_wallpaper", wrapper_text)
+            services = (home / ".config/quickshell/caelestia/services/Wallpapers.qml").read_text()
+            self.assertIn("wallpaper-reveal.txt", services)
+            self.assertIn("markRevealStarted", services)
+            background = (home / ".config/quickshell/caelestia/modules/background/Wallpaper.qml").read_text()
+            self.assertIn("Wallpapers.markRevealStarted(path)", background)
 
     def test_opencode_system_theme_refreshes_live(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,14 +1,31 @@
 #!/usr/bin/env python3
-"""Run Caelestia with the dotfiles' monochrome/vibrant wallpaper variant policy.
+"""Run Caelestia with the dotfiles' wallpaper and reveal-sync policies.
 
 Caelestia's built-in smart chooser picks neutral/content/tonalspot. Overriding
 that after the fact from wallpaper.postHook requires a second `caelestia scheme
 set`, which applies the palette twice; apps following the palette can briefly
 show the intermediate theme. Patch the chooser before Caelestia applies the
 wallpaper so the variant is right on the first (and only) apply.
+
+Wallpaper palette updates are also deferred until Quickshell reports that the
+incoming wallpaper image is ready and its reveal transition has started. The
+shell service writes `wallpaper-reveal.txt` from Wallpaper.qml at that moment;
+without this wait, Vim and the shell recolored while the old wallpaper was
+still loading.
 """
 import json
+import os
 import sys
+import time
+from pathlib import Path
+
+REVEAL_TIMEOUT = float(os.environ.get("CAELESTIA_REVEAL_TIMEOUT", "4"))
+REVEAL_GRACE = float(os.environ.get("CAELESTIA_REVEAL_GRACE", "1.0"))
+REVEAL_POLL = 0.01
+
+
+class _Superseded(Exception):
+    """A newer wallpaper switch replaced this one while it was waiting."""
 
 
 def variant_for_image(img):
@@ -27,11 +44,66 @@ def variant_for_image(img):
     return "monochrome" if colourfulness < 10 else "vibrant"
 
 
+def _quickshell_running():
+    try:
+        entries = Path("/proc").iterdir()
+    except OSError:
+        return False
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        try:
+            comm = (entry / "comm").read_text().strip()
+        except OSError:
+            continue
+        if comm in ("qs", "quickshell"):
+            return True
+    return False
+
+
+def _normalise(path):
+    try:
+        return os.path.realpath(path)
+    except OSError:
+        return path
+
+
+def _reveal_started(target, marker):
+    try:
+        payload = marker.read_text()
+        mtime = marker.stat().st_mtime
+    except OSError:
+        return False
+    path = payload.splitlines()[0].strip() if payload else ""
+    if path.startswith("file://"):
+        path = path[7:]
+    return bool(path) and _normalise(path) == _normalise(target) and mtime >= time.time() - REVEAL_GRACE
+
+
+def _wait_for_reveal(target, marker, path_file):
+    if not _quickshell_running():
+        return True
+    target_norm = _normalise(target)
+    deadline = time.monotonic() + REVEAL_TIMEOUT
+    while True:
+        try:
+            current = path_file.read_text().strip()
+        except OSError:
+            current = target
+        if current and _normalise(current) != target_norm:
+            return False
+        if _reveal_started(target, marker):
+            return True
+        if time.monotonic() >= deadline:
+            return True
+        time.sleep(REVEAL_POLL)
+
+
 def main():
     try:
         from PIL import Image
 
-        from caelestia.utils import wallpaper
+        from caelestia.utils import paths, scheme, wallpaper
 
         original_smart_opts = wallpaper.get_smart_opts
 
@@ -48,6 +120,42 @@ def main():
 
         wallpaper.get_variant = variant_for_image
         wallpaper.get_smart_opts = smart_opts
+
+        pending = {"wait": False}
+        original_update_colours = scheme.Scheme.update_colours
+
+        def update_colours(self):
+            if pending["wait"]:
+                pending["wait"] = False
+                try:
+                    target = paths.wallpaper_path_path.read_text().strip()
+                except OSError:
+                    target = ""
+                if target:
+                    marker = paths.c_state_dir / "wallpaper-reveal.txt"
+                    if not _wait_for_reveal(target, marker, paths.wallpaper_path_path):
+                        raise _Superseded
+            return original_update_colours(self)
+
+        original_set_wallpaper = wallpaper.set_wallpaper
+
+        def set_wallpaper(wall, no_smart):
+            pending["wait"] = True
+            try:
+                return original_set_wallpaper(wall, no_smart)
+            except _Superseded:
+                return None
+            finally:
+                pending["wait"] = False
+
+        scheme.Scheme.update_colours = update_colours
+        wallpaper.set_wallpaper = set_wallpaper
+        # caelestia.__init__ imports the CLI parser (and subcommands/wallpaper.py
+        # binds set_wallpaper) before this wrapper gets control, so patch the
+        # subcommand module's reference as well.
+        from caelestia.subcommands import wallpaper as wallpaper_cmd
+
+        wallpaper_cmd.set_wallpaper = set_wallpaper
     except Exception:
         pass
 

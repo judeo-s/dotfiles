@@ -196,10 +196,14 @@ After logging in:
   the saved Caelestia palette automatically, and idle Zsh prompts redraw in
   place when the theme changes instead of waiting for Enter. The optional
   standalone picker is also available as
-  `python ~/.config/caelestia/wallpaper-picker.py`.
-  The `~/.local/bin/caelestia` wrapper applies the same colourfulness policy when
+  `python ~/.config/caelestia/wallpaper-picker.py`. The
+  `~/.local/bin/caelestia` wrapper applies the same colourfulness policy when
   Caelestia chooses a smart wallpaper variant, so the right variant is used on
-  the first palette apply and apps do not flash an intermediate theme. The
+  the first palette apply and apps do not flash an intermediate theme. It also
+  waits for the Quickshell wallpaper reveal to start (signalled through
+  `wallpaper-reveal.txt`) before applying the palette, so Vim, the shell,
+  OpenCode, and the desktop recolor with the transition instead of while the
+  incoming image is still loading. The
   `wallpaper.postHook` in `~/.config/caelestia/cli.json` runs
   `caelestia-wallpaper-variant` as a fallback, which measures the new
   wallpaper's colourfulness and switches the dynamic scheme variant to
