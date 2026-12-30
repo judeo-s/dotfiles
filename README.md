@@ -101,10 +101,10 @@ A normal install performs all of these steps:
    `~/.config/starship.toml` to the generated palette in
    `~/.local/state/caelestia/theme/starship.toml`, so the prompt follows theme
    changes.
-9. Installs `bin/kitty` to `~/.local/bin/kitty`, plus the `hyprkcs` launcher
-   and Lua-to-conf bridge, prepends `~/.local/bin` to the Zsh/Bash and
-   Hyprland `PATH`, and copies the shell profiles (`.zshrc`, `.zprofile`,
-   `.bashrc`, `.bash_profile`).
+9. Installs `bin/kitty` to `~/.local/bin/kitty`, plus the `hyprkcs` launcher,
+   Lua-to-conf bridge, and `opencode-dynamic-theme`, prepends `~/.local/bin`
+   to the Zsh/Bash and Hyprland `PATH`, and copies the shell profiles
+   (`.zshrc`, `.zprofile`, `.bashrc`, `.bash_profile`).
 10. Copies wallpapers to `~/Pictures/Wallpapers`, sets the default wallpaper
     from `assets/wallpaper.json` (`dedsec-4.jpg`), and restores the saved
     Caelestia color scheme.
@@ -199,7 +199,10 @@ After logging in:
   `caelestia-wallpaper-variant`, which measures the new wallpaper's
   colourfulness and switches the dynamic scheme variant to `monochrome` for
   black-and-white wallpapers (giving white/black/grey themes) and back to
-  `vibrant` for colourful ones.
+  `vibrant` for colourful ones. The `theme.postHook` also runs
+  `opencode-dynamic-theme`, which rebuilds OpenCode's `dynamic` theme
+  (`~/.config/opencode/themes/dynamic.json`) from the active Caelestia
+  palette so OpenCode, like Neovim, follows desktop theme changes.
 - **Keybind manager:** `Super + K` opens the hyprKCS overlay for viewing
   Hyprland keybinds. Launch it again (or press `Esc`) to close it, and use
   `--print` or `--search` when running `hyprkcs` from a terminal. Upstream
@@ -290,8 +293,8 @@ python scripts/check.py
 git diff
 ```
 
-Leave out `--wallpapers` to refresh configs (including Caelestia and
-HyprQuickPaper) while keeping the repo's existing wallpaper library and
+Leave out `--wallpapers` to refresh configs (including Caelestia, OpenCode,
+and HyprQuickPaper) while keeping the repo's existing wallpaper library and
 default. `scripts/snapshot.py` skips `.git`, `__pycache__`, and machine-local
 files. The snapshot only picks up the selected configs and themes, not app
 profiles, credentials, or histories. `--wallpapers` imports the entire

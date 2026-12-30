@@ -122,6 +122,45 @@ class DeployTests(unittest.TestCase):
             cli = (home / ".config/caelestia/cli.json").read_text()
             self.assertIn("caelestia-wallpaper-variant", cli)
 
+    def test_opencode_dynamic_theme_follows_scheme(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            self.deploy(home, "--only", "all")
+            script = home / ".local/bin/opencode-dynamic-theme"
+            self.assertTrue(script.is_file())
+            self.assertTrue(os.access(script, os.X_OK))
+            cli = json.loads((home / ".config/opencode/cli.json").read_text())
+            self.assertEqual(cli["theme"]["name"], "dynamic")
+            self.assertIn("opencode-dynamic-theme", (home / ".config/caelestia/cli.json").read_text())
+            scheme_path = home / ".local/state/caelestia/scheme.json"
+            scheme = json.loads(scheme_path.read_text())
+            scheme["mode"] = "light"
+            scheme["colours"].update({
+                "background": "f5f6ff",
+                "onSurface": "1a2e50",
+                "onSurfaceVariant": "46506d",
+                "outline": "767b90",
+                "outlineVariant": "c5c8dd",
+                "primary": "005e9f",
+                "surfaceContainerLow": "eceef9",
+                "surfaceContainer": "e5e8f4",
+                "surfaceContainerHigh": "dee1ee",
+            })
+            scheme_path.write_text(json.dumps(scheme))
+            env = dict(
+                os.environ,
+                HOME=str(home),
+                XDG_CONFIG_HOME=str(home / ".config"),
+                XDG_STATE_HOME=str(home / ".local/state"),
+            )
+            subprocess.run([str(script)], check=True, env=env)
+            theme = json.loads((home / ".config/opencode/themes/dynamic.json").read_text())
+            self.assertEqual(theme["base"]["background"]["base"], "#f5f6ff")
+            syntax = theme["base"]["syntax"]
+            self.assertEqual(len(set(syntax.values())), len(syntax))
+            self.assertIn("hue", theme["light"])
+            self.assertIn("hue", theme["dark"])
+
     def test_virgl_graphics_are_scoped(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

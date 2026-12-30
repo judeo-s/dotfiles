@@ -1,6 +1,6 @@
 {
   "theme": {
-    "postHook": "hyprctl reload config-only"
+    "postHook": "hyprctl reload config-only; opencode-dynamic-theme"
   },
   "wallpaper": {
     "postHook": "caelestia-wallpaper-variant"
